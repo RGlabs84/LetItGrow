@@ -1,0 +1,9 @@
+{
+  "name": "LetItGrow",
+  "version_number": "0.4.0",
+  "website_url": "https://ravenirongames.com/",
+  "description": "Full farming overhaul: configurable growth speed/conditions, hover grow-timers, and Scarecrow + Farm Silo auto-harvest/replant automation that keeps tending farms nobody is near. Server-synced.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ]
+}
