@@ -28,17 +28,34 @@ namespace LetItGrow.Farming
         // Height grew 470 -> 540 when the seed-loop label and Seed Ratio stepper were added, and
         // 540 -> 720 in 0.3.0 for the shape row, the second dimension, rotation, the reach line and
         // the Silo Range / Link Silos row (a rectangle with a seed loop is the tallest it gets).
-        private static Rect _windowRect = new Rect(20f, 20f, 440f, 720f);
+        private const float DesignHeight = 720f;
+        private static Rect _windowRect = new Rect(20f, 20f, 440f, DesignHeight);
+
+        // 0.4.1: the panel moves and remembers where it was put. Drag it by any part that is not a control
+        // (GUI.DragWindow over the whole window runs LAST, so buttons/toggles take their clicks first).
+        // The spot is saved to two local config entries ONCE, when the mouse button is let go - a
+        // ConfigEntry setter rewrites the whole .cfg (SaveOnConfigSet), so a per-frame write while
+        // dragging is a per-frame file write (BarrkUI audit, libs-Tools/IMPLEMENTATIONS/BarrkUI.md §4).
+        // Every draw clamps the window onto the screen, so a spot saved at a bigger resolution comes back.
+        private static bool _positionDirty;
+        private static Vector2 _bodyScroll;
 
         public static void Open(ScarecrowController target)
         {
             _target = target;
             _open = true;
+            _bodyScroll = Vector2.zero;
+            float x = ConfigManager.ScarecrowWindowX?.Value ?? -1f;
+            float y = ConfigManager.ScarecrowWindowY?.Value ?? -1f;
+            _windowRect.x = x >= 0f ? x : 20f;
+            _windowRect.y = y >= 0f ? y : 20f;
+            FitToScreen();
             RadiusRing.Show(target);
         }
 
         public static void Close()
         {
+            SavePositionIfMoved();
             _open = false;
             _target = null;
             InventoryPickerGUI.Close();
@@ -74,12 +91,52 @@ namespace LetItGrow.Farming
             // Blank window style: GiltFrameTheme.DrawWindow paints the panel fill, ornament frame and
             // title text itself, and a themed window should show none of Unity's own default chrome
             // (the grey box + default-skin titlebar) underneath it.
+            FitToScreen();
+            Rect before = _windowRect;
             _windowRect = GUI.Window(
                 "LetItGrow_ScarecrowUI".GetHashCode(),
                 _windowRect,
                 DrawWindow,
                 GUIContent.none,
                 GUIStyle.none);
+            if (_windowRect.x != before.x || _windowRect.y != before.y)
+            {
+                FitToScreen();
+                _positionDirty = true;
+            }
+            if (_positionDirty && !Input.GetMouseButton(0))
+            {
+                SavePositionIfMoved();
+            }
+
+            // The crop list sits beside this panel, so it follows the panel while it is dragged.
+            InventoryPickerGUI.FollowAnchor(_windowRect);
+        }
+
+        // Height never taller than the screen (the body scrolls instead, see DrawWindow), and the whole
+        // window kept on it.
+        private static void FitToScreen()
+        {
+            _windowRect.height = Mathf.Min(DesignHeight, Mathf.Max(200f, Screen.height));
+            _windowRect.x = Mathf.Clamp(_windowRect.x, 0f, Mathf.Max(0f, Screen.width - _windowRect.width));
+            _windowRect.y = Mathf.Clamp(_windowRect.y, 0f, Mathf.Max(0f, Screen.height - _windowRect.height));
+        }
+
+        private static void SavePositionIfMoved()
+        {
+            if (!_positionDirty)
+            {
+                return;
+            }
+            _positionDirty = false;
+            if (ConfigManager.ScarecrowWindowX == null || ConfigManager.ScarecrowWindowY == null)
+            {
+                return;
+            }
+            float x = Mathf.Round(_windowRect.x);
+            float y = Mathf.Round(_windowRect.y);
+            if (ConfigManager.ScarecrowWindowX.Value != x) ConfigManager.ScarecrowWindowX.Value = x;
+            if (ConfigManager.ScarecrowWindowY.Value != y) ConfigManager.ScarecrowWindowY.Value = y;
         }
 
         // Closes the panel the INSTANT any vanilla cursor-freeing UI comes up (Esc's pause menu,
@@ -107,6 +164,13 @@ namespace LetItGrow.Farming
             Rect body = GiltFrameTheme.Body(win);
             GUILayout.BeginArea(body);
             GUILayout.BeginVertical();
+
+            // 0.4.1: everything above the Close button sits in a scroll view of fixed height. At the
+            // design height it all fits and no bar shows; on a screen shorter than the panel
+            // (FitToScreen shrinks it) the body scrolls instead of running off the bottom.
+            float closeRow = GiltFrameTheme.Button.CalcHeight(new GUIContent("Close"), body.width) + 8f;
+            _bodyScroll = GUILayout.BeginScrollView(_bodyScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
+                GUIStyle.none, GUILayout.Height(Mathf.Max(40f, body.height - closeRow)));
 
             // While the panel is open the Silos it uses are joined to it by vanilla's workbench beam.
             List<FarmSilo> silos = _target.GetSilosInRange();
@@ -207,9 +271,12 @@ namespace LetItGrow.Farming
                     v => Send(seedRatio: (int)v));
             }
 
+            GUILayout.EndScrollView();
             GUILayout.FlexibleSpace();
 
-            if (Button("Close", "Closes this panel. Esc or Tab closes it too."))
+            // Close() inside a GUILayout scope is safe here: it only clears flags, and the scopes below
+            // still close in this same pass.
+            if (Button("Close", "Closes this panel. Esc or Tab closes it too. Drag the panel by any empty part to move it; it opens there next time."))
             {
                 Close();
             }
@@ -219,7 +286,9 @@ namespace LetItGrow.Farming
 
             DrawFloatingTooltip(win);
 
-            GUI.DragWindow(new Rect(0f, 0f, win.width, GiltFrameTheme.Band + GiltFrameTheme.TitleHeight));
+            // LAST, over the whole window: every control above has already used its own click, so only a
+            // press on empty panel (title, frame, labels, gaps) starts a drag.
+            GUI.DragWindow(new Rect(0f, 0f, win.width, win.height));
         }
 
         // A real floating tooltip at the cursor instead of the old fixed footer strip, which

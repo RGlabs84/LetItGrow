@@ -274,5 +274,21 @@ namespace LetItGrow.Farming
         [HarmonyPatch(typeof(ZNetScene), "Awake")]
         [HarmonyPostfix]
         public static void ZNetScene_Awake_Postfix() => FarmPrefabManager.TryRegister();
+
+        // 0.4.1: what ZNetScene holds before any mod's Awake hook adds to it is vanilla (NaturePickables).
+        [HarmonyPatch(typeof(ZNetScene), "Awake")]
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        public static void ZNetScene_Awake_Prefix(ZNetScene __instance) => NaturePickables.SnapshotVanillaPrefabs(__instance);
+
+        // 0.4.1: Game.Start runs after every Awake in the scene, so prefabs a mod registered after our
+        // ZNetScene.Awake postfix are there now. One more idempotent pass picks them up.
+        [HarmonyPatch(typeof(Game), "Start")]
+        [HarmonyPostfix]
+        public static void Game_Start_Postfix()
+        {
+            NaturePickables.OnWorldReady();
+            FarmPrefabManager.TryRegister();
+        }
     }
 }

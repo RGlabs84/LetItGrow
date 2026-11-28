@@ -93,5 +93,24 @@ namespace LetItGrow.Patches
                 __result &= !AnyOpen;
             }
         }
+
+        // 0.4.1: the panels' lists scroll with the mouse wheel, and GameCamera.UpdateCamera (decompile 1.0.31
+        // line 254) reads the wheel for zoom WITHOUT asking TakeInput - its gate lists vanilla's own menus,
+        // never ours. So scrolling a long crop list also zoomed the camera. The wheel reads 0 to the game
+        // while one of our panels is open; IMGUI's scroll views read Event.ScrollWheel, not ZInput, so they
+        // still scroll. Patched on the private Internal_ method (assembly_utils), not the public one-line
+        // GetMouseScrollWheel wrapper, which is small enough for the JIT to inline past a patch.
+        [HarmonyPatch(typeof(ZInput), "Internal_GetMouseScrollWheel")]
+        public static class ZInput_MouseScrollWheel_Patch
+        {
+            [HarmonyPostfix]
+            public static void Postfix(ref float __result)
+            {
+                if (AnyOpen)
+                {
+                    __result = 0f;
+                }
+            }
+        }
     }
 }

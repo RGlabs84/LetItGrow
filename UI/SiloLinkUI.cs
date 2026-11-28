@@ -52,8 +52,13 @@ namespace LetItGrow.UI
 
         private static void Place(Rect besides)
         {
-            _windowRect.x = Mathf.Min(besides.xMax + 10f, Mathf.Max(0f, Screen.width - _windowRect.width));
-            _windowRect.y = besides.y;
+            // Right of the panel it came from, else left of it (0.4.1: the Scarecrow panel can now be
+            // dragged to the right edge), and always on the screen.
+            float w = _windowRect.width;
+            _windowRect.x = besides.xMax + 10f + w <= Screen.width ? besides.xMax + 10f
+                : besides.x - 10f - w >= 0f ? besides.x - 10f - w
+                : Mathf.Max(0f, Screen.width - w);
+            _windowRect.y = Mathf.Clamp(besides.y, 0f, Mathf.Max(0f, Screen.height - _windowRect.height));
             _scroll = Vector2.zero;
             _open = true;
         }

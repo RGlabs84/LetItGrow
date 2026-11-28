@@ -108,7 +108,163 @@ namespace LetItGrow.Farming
 
         private static bool IsOnNatureList(int prefabHash) =>
             ConfigManager.NaturePickablesEnabled.Value
-            && NatureHashes.Contains(ConfigManager.NaturePickableList.Value, prefabHash);
+            && (NatureHashes.Contains(ConfigManager.NaturePickableList.Value, prefabHash) || AutoHashes.Contains(prefabHash))
+            && !ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, prefabHash);
+
+        // ── MODDED PICKABLES (0.4.1) ───────────────────────────────────────────────────────────────
+        // Up to 0.4.0 only names on the Nature Pickable List were plantable, and the list is vanilla's
+        // names, so another mod's bushes never showed up. Two things fix it:
+        //   * VANILLA vs MODDED. ZNetScene.m_prefabs holds exactly the scene's own (vanilla) prefabs when
+        //     ZNetScene.Awake STARTS - mods append theirs in Awake postfixes (Jotunn) or later. A
+        //     Priority.First prefix snapshots those names; anything registered beyond them is a mod's.
+        //   * LATE REGISTRATION. A mod can add its prefabs after our own ZNetScene.Awake postfix ran.
+        //     Game.Start runs after every Awake in the scene, so a second register pass there sees them
+        //     (FarmPrefabHooks.Game_Start_Postfix). Missing-prefab warnings wait for that pass too.
+        // Every machine works the list out from its own loaded mods - a server and its players run the
+        // same modpack, so they agree on what counts as planted.
+        private static readonly HashSet<string> VanillaPrefabNames = new HashSet<string>();
+        private static readonly HashSet<int> AutoHashes = new HashSet<int>();
+        private static readonly List<string> AutoNames = new List<string>();
+        private static readonly HashList ExcludeHashes = new HashList();
+        private static bool _worldReady;
+
+        public static void SnapshotVanillaPrefabs(ZNetScene scene)
+        {
+            if (VanillaPrefabNames.Count > 0 || scene?.m_prefabs == null)
+            {
+                return;
+            }
+            foreach (GameObject prefab in scene.m_prefabs)
+            {
+                if (prefab != null)
+                {
+                    VanillaPrefabNames.Add(prefab.name);
+                }
+            }
+        }
+
+        public static void OnWorldReady()
+        {
+            _worldReady = true;
+        }
+
+        private static readonly string[] PlantWords =
+        {
+            "bush", "berry", "berries", "shrub", "herb", "flower", "mushroom", "shroom", "plant", "fern",
+            "fruit", "bloom", "blossom", "vine", "weed", "thistle", "root", "leaf", "petal", "grass", "reed",
+            "nettle", "clover", "moss", "seed",
+        };
+
+        // Why a modded pickable is NOT taken (null = it is taken). Shared with the console listing.
+        private static string ModdedRefusal(GameObject prefab)
+        {
+            Pickable pickable = prefab.GetComponent<Pickable>();
+            ItemDrop item = pickable?.m_itemPrefab != null ? pickable.m_itemPrefab.GetComponent<ItemDrop>() : null;
+            if (pickable == null) return "no Pickable";
+            if (item?.m_itemData?.m_shared == null) return "no item to drop";
+            if (pickable.m_respawnTimeMinutes <= 0f) return "does not regrow";
+            if (prefab.GetComponent<Plant>() != null) return "already a growing plant";
+            if (prefab.GetComponent<Piece>() != null) return "already buildable by another mod";
+            if (ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, prefab.name.GetStableHashCode())) return "on the Exclude List";
+
+            // Plants only: a modded ore or stone node that regrows must never become a field of free ore.
+            if (item.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Consumable) return null;
+            string text = (prefab.name + " " + item.name + " " + item.m_itemData.m_shared.m_name).ToLowerInvariant();
+            return PlantWords.Any(w => text.Contains(w)) ? null : "does not look like a plant (add it to the Nature Pickable List by name to farm it anyway)";
+        }
+
+        // SERVER AUTHORITY (0.4.1). A joining client builds its Cultivator entries at Game.Start, BEFORE
+        // ServerSync delivers the server's values (the connection completes after the scene's Starts).
+        // So a client whose own cfg says "on" would keep modded entries a server set "off", and one
+        // excluded by the server. Both settings re-run the register (WireHooks), and this pass takes
+        // every entry the effective settings no longer allow back out of the Cultivator.
+        private static void PruneDisallowed()
+        {
+            if (!ConfigManager.PlantModdedPickables.Value)
+            {
+                AutoNames.Clear();
+                AutoHashes.Clear();
+            }
+            else
+            {
+                AutoNames.RemoveAll(n => ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, n.GetStableHashCode()));
+                AutoHashes.RemoveWhere(h => ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, h));
+            }
+
+            HashSet<string> allowed = new HashSet<string>(ParseList(ConfigManager.NaturePickableList.Value).Concat(AutoNames));
+            GameObject cultivator = ObjectDB.instance?.GetItemPrefab("Cultivator");
+            PieceTable table = cultivator?.GetComponent<ItemDrop>()?.m_itemData?.m_shared?.m_buildPieces;
+            bool removed = false;
+            foreach (KeyValuePair<string, GameObject> entry in MenuPieces)
+            {
+                bool keep = ConfigManager.NaturePickablesEnabled.Value && allowed.Contains(entry.Key)
+                    && !ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, entry.Key.GetStableHashCode());
+                if (!keep && entry.Value != null && table?.m_pieces != null && table.m_pieces.Remove(entry.Value))
+                {
+                    removed = true;
+                    Plugin.Log.LogInfo($"LetItGrow: '{entry.Key}' taken out of the Cultivator - the server's settings do not allow it.");
+                }
+            }
+            if (removed)
+            {
+                CropRegistry.Invalidate();
+            }
+        }
+
+        private static void FindModdedPickables()
+        {
+            if (!ConfigManager.PlantModdedPickables.Value || VanillaPrefabNames.Count == 0 || ZNetScene.instance?.m_namedPrefabs == null)
+            {
+                return;
+            }
+            HashSet<string> listed = new HashSet<string>(ParseList(ConfigManager.NaturePickableList.Value));
+            foreach (GameObject prefab in ZNetScene.instance.m_namedPrefabs.Values)
+            {
+                if (prefab == null || VanillaPrefabNames.Contains(prefab.name) || listed.Contains(prefab.name)
+                    || prefab.name.StartsWith(PiecePrefix) || AutoNames.Contains(prefab.name)
+                    || prefab.GetComponent<Pickable>() == null)
+                {
+                    continue;
+                }
+                if (ModdedRefusal(prefab) == null)
+                {
+                    AutoNames.Add(prefab.name);
+                    AutoHashes.Add(prefab.name.GetStableHashCode());
+                }
+            }
+        }
+
+        // 'letitgrow pickables': every non-vanilla pickable in the game and what this mod made of it,
+        // plus the listed names, so an admin can see why a bush is (not) in the Cultivator.
+        public static List<string> DescribePickables()
+        {
+            List<string> lines = new List<string>();
+            if (ZNetScene.instance?.m_namedPrefabs == null)
+            {
+                lines.Add("no world loaded.");
+                return lines;
+            }
+            HashSet<string> listed = new HashSet<string>(ParseList(ConfigManager.NaturePickableList.Value));
+            foreach (string name in listed.OrderBy(n => n))
+            {
+                lines.Add($"  [list]   {name}: {(MenuPieces.TryGetValue(name, out GameObject p) && p != null ? "plantable" : "NOT plantable - see the log")}");
+            }
+            int modded = 0;
+            foreach (GameObject prefab in ZNetScene.instance.m_namedPrefabs.Values
+                         .Where(p => p != null && p.GetComponent<Pickable>() != null && !VanillaPrefabNames.Contains(p.name)
+                                     && !listed.Contains(p.name) && !p.name.StartsWith(PiecePrefix))
+                         .OrderBy(p => p.name))
+            {
+                modded++;
+                string refusal = ModdedRefusal(prefab);
+                lines.Add(refusal == null
+                    ? $"  [modded] {prefab.name}: {(MenuPieces.TryGetValue(prefab.name, out GameObject p) && p != null ? "plantable" : ConfigManager.PlantModdedPickables.Value ? "plantable after the next world load" : "would be plantable - Plant Modded Pickables is off")}"
+                    : $"  [modded] {prefab.name}: skipped - {refusal}");
+            }
+            lines.Insert(0, $"{listed.Count} listed, {modded} modded pickable(s) found" +
+                (VanillaPrefabNames.Count == 0 ? " (vanilla snapshot missing - modded detection is off this session)" : "") + ":");
+            return lines;
+        }
 
         public static bool IsOnRegrowList(int prefabHash) =>
             RegrowHashes.Contains(ConfigManager.RegrowInPlaceList.Value, prefabHash);
@@ -138,13 +294,18 @@ namespace LetItGrow.Farming
                 return;
             }
             ReportGrownPlants();
+            PruneDisallowed();
+            WireHooks();
             if (!ConfigManager.NaturePickablesEnabled.Value)
             {
                 return;
             }
 
+            FindModdedPickables();
+
             int added = 0;
-            foreach (string donorName in ParseList(ConfigManager.NaturePickableList.Value))
+            foreach (string donorName in ParseList(ConfigManager.NaturePickableList.Value).Concat(AutoNames).Distinct()
+                         .Where(n => !ExcludeHashes.Contains(ConfigManager.NaturePickableExcludeList.Value, n.GetStableHashCode())))
             {
                 if (!MenuPieces.TryGetValue(donorName, out GameObject piece) || piece == null)
                 {
@@ -163,6 +324,10 @@ namespace LetItGrow.Farming
             {
                 CropRegistry.Invalidate();
                 Plugin.Log.LogInfo($"LetItGrow: {added} wild pickable(s) are plantable with the Cultivator - {string.Join(", ", MenuPieces.Keys)}.");
+                if (AutoNames.Count > 0)
+                {
+                    Plugin.Log.LogInfo($"LetItGrow: from other mods ({AutoNames.Count}): {string.Join(", ", AutoNames)}. 'letitgrow pickables' in the console lists them.");
+                }
             }
 
             WireHooks();
@@ -181,6 +346,11 @@ namespace LetItGrow.Farming
             GameObject donor = ZNetScene.instance.GetPrefab(donorName);
             if (donor == null)
             {
+                // Before Game.Start a mod may simply not have registered it yet - say so only after.
+                if (!_worldReady)
+                {
+                    return null;
+                }
                 ReportOnce(donorName, $"'{donorName}' is not a prefab in this game - skipped. Check the Nature Pickable List spelling.");
                 return null;
             }
@@ -823,6 +993,8 @@ namespace LetItGrow.Farming
 
             ConfigManager.NaturePickableList.SourceConfig.SettingChanged += (_, __) => FarmPrefabManager.TryRegister();
             ConfigManager.NaturePickablesEnabled.SourceConfig.SettingChanged += (_, __) => FarmPrefabManager.TryRegister();
+            ConfigManager.PlantModdedPickables.SourceConfig.SettingChanged += (_, __) => FarmPrefabManager.TryRegister();
+            ConfigManager.NaturePickableExcludeList.SourceConfig.SettingChanged += (_, __) => FarmPrefabManager.TryRegister();
             ConfigManager.NaturePickableCost.SourceConfig.SettingChanged += (_, __) => ReapplyAll();
             ConfigManager.NaturePickableCultivatedOnly.SourceConfig.SettingChanged += (_, __) => ReapplyAll();
         }

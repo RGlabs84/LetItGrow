@@ -3,7 +3,7 @@
 # 🌾 LetItGrow
 
 ![ᛒ LETITGROW · A FARM THAT TENDS ITSELF](https://img.shields.io/badge/LETITGROW-A_FARM_THAT_TENDS_ITSELF-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxVjEzTTMgMUw4IDRMMyA3TDggMTBMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRjMTljIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 0.4.0](https://img.shields.io/badge/VERSION-0.4.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.4.1](https://img.shields.io/badge/VERSION-0.4.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER & CLIENT · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%26_CLIENT-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚡ **18×** | 🫐 **11** | 🧑‍🌾 **40 m** | 🌙 **All night** |
@@ -20,7 +20,13 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 
 ---
 
-![ᛞ NEW IN 0.4.0 · FORAGE THAT STAYS](https://img.shields.io/badge/NEW_IN_0.4.0-FORAGE_THAT_STAYS-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.4.1 · A PANEL THAT STAYS PUT](https://img.shields.io/badge/NEW_IN_0.4.1-A_PANEL_THAT_STAYS_PUT-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+
+🔹 **Other mods' bushes are plantable** by themselves (`Plant Modded Pickables`; `letitgrow pickables` lists them) · 🔹 **Drag the Scarecrow panel** by any empty part; it opens there next time · 🔹 **The crop list fits the screen:** it opens beside the panel and scrolls when a Silo holds many kinds of seed · 🔹 Scrolling a list no longer zooms the camera · 🔹 Works with 0.4.0 servers and players both ways
+
+---
+
+![ᛞ SINCE 0.4.0 · FORAGE THAT STAYS](https://img.shields.io/badge/SINCE_0.4.0-FORAGE_THAT_STAYS-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YzE5YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
 **Magecap and Jotun Puffs you grow are no longer one pick and gone.**
 
@@ -41,8 +47,8 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 | | If… | Then… |
 |---|---|---|
 | 🛑 | you run a **dedicated server** | install LetItGrow on the **server** too. A server without it deletes every Scarecrow and Farm Silo it loads, Silo contents and all, for good. |
-| 🤝 | your **server** runs LetItGrow | **every player needs it**, updated together with the server. Anyone without it, or with an older copy, is turned away: their game would destroy a regrowing Magecap or Jotun Puffs. |
-| 🚪 | you join a server **without** it | you still can. A server running an **older** LetItGrow you cannot. |
+| 🤝 | your **server** runs LetItGrow | **every player needs it**, updated together with the server. Anyone without it, or with a copy older than 0.4.0, is turned away: their game would destroy a regrowing Magecap or Jotun Puffs. |
+| 🚪 | you join a server **without** it | you still can. A server running LetItGrow **older than 0.4.0** you cannot. |
 | 🗑️ | you **uninstall** it | a regrowing Magecap or Jotun Puffs that is bare at that moment is destroyed when its area loads. |
 | 🌱 | you run another **plant-everything** mod | run one, not both. |
 | 🌍 | you want **vanilla's growing rules** | out of the box, the biome, heat, cold and roof rules are off and crops grow **18× faster**. Change `3 - Growing Conditions` and `Growth Speed Multiplier` on the server. |

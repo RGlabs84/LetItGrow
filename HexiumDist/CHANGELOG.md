@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.4.1] — Valheim 1.0.31 — 2026-11-27
+
+Client-side fixes only. Works with a 0.4.0 server and 0.4.0 clients in both directions
+(`MinimumRequiredVersion` stays 0.4.0); nothing new is sent over the network.
+
+### Added
+
+- **Other mods' bushes and wild plants are plantable, with no list editing.** New setting
+  `13 - Nature Pickables` → **`Plant Modded Pickables`** (on). When the world loads, every regrowing
+  wild plant another mod adds (bushes, berries, mushrooms, herbs, flowers) gets a Cultivator entry,
+  the regrow timer and Scarecrow harvest, the same as vanilla's. Only plants count: the item is a
+  food, or the name says bush, berry, shrub, herb, flower, mushroom, plant and the like, so a modded
+  ore node never becomes plantable. Vanilla's own stay on the `Nature Pickable List`.
+- **`Exclude List`** (`13 - Nature Pickables`): prefab names never to make plantable.
+- Both settings are server-synced and apply live: when the server's values arrive after you join,
+  entries they do not allow are taken back out of the Cultivator. A name removed from the
+  `Nature Pickable List` now leaves the Cultivator live too (no restart); plants already in the
+  ground stay as they are.
+- **`letitgrow pickables`** console command: lists the listed and modded pickables, which ones are
+  plantable, and why any is skipped.
+
+### Fixed
+
+- **A mod that registers its plants late is no longer missed.** The list is read again once the
+  world has started, so a name on the `Nature Pickable List` from a mod that adds its prefabs late
+  now works instead of being skipped as "not a prefab".
+- **The crop list no longer runs off the screen.** With a Silo stocked with many kinds of seed, the
+  Scarecrow's *Assign Crop* list opened above the panel and off the top of the screen. It now opens
+  beside the panel (right, or left when there is no room), is never taller than the screen, and
+  shows a scroll bar and a *scroll for more* line when it has more rows than fit.
+- **Scrolling a list no longer zooms the camera.** The mouse wheel is kept from the camera while a
+  Let It Grow panel is open.
+- The Silo link panel opens on the left of the Scarecrow panel when there is no room on the right.
+
+### Changed
+
+- **The Scarecrow panel can be dragged and remembers where you put it.** Drag it by any empty part.
+  The spot is saved once, when you let go, in two new local settings, `14 - Window (Local)` →
+  `Scarecrow Panel X` / `Scarecrow Panel Y` (-1 = default). A spot off the screen is pulled back on,
+  and on a screen shorter than the panel its contents scroll.
+
 ## [0.4.0] — Valheim 1.0.31 — 2026-11-27
 
 **Hard version bump: `MinimumRequiredVersion` is now 0.4.0, and a server now requires the mod.** A

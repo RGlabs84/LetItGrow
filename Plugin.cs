@@ -9,7 +9,7 @@ namespace LetItGrow
     {
         public const string PluginGUID = "wubarrk.letitgrow";
         public const string PluginName = "LetItGrow";
-        public const string PluginVersion = "0.4.0";
+        public const string PluginVersion = "0.4.1";
 
         private readonly Harmony _harmony = new Harmony(PluginGUID);
 

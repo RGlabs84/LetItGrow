@@ -89,6 +89,8 @@ namespace LetItGrow
         public static SyncedConfigEntry<float> NaturePickableSproutScale = null;
         public static SyncedConfigEntry<string> RegrowInPlaceList = null;
         public static SyncedConfigEntry<float> RegrowInPlaceMinutes = null;
+        public static SyncedConfigEntry<bool> PlantModdedPickables = null;
+        public static SyncedConfigEntry<string> NaturePickableExcludeList = null;
 
         // 8 - Grid Placement (Cultivator)
         public static SyncedConfigEntry<int> GridPlacementMaxRows = null;
@@ -125,6 +127,11 @@ namespace LetItGrow
         public static SyncedConfigEntry<float> ScarecrowVisualYOffset = null;
         public static SyncedConfigEntry<float> FarmSiloVisualYOffset = null;
         public static SyncedConfigEntry<bool> ShowRadiusRing = null;
+
+        // 14 - Window (Local) - where the player last dragged the Scarecrow panel. Never synced: where you
+        // put your own window is personal. Written once per drag, on mouse release (see ScarecrowUI).
+        public static SyncedConfigEntry<float> ScarecrowWindowX = null;
+        public static SyncedConfigEntry<float> ScarecrowWindowY = null;
 
         public static void Init()
         {
@@ -321,7 +328,7 @@ namespace LetItGrow
             NaturePickablesEnabled = config("13 - Nature Pickables", "Plant Nature Pickables", true,
                 "Adds the wild pickables listed below to the Cultivator as plantable pieces (berry bushes, mushrooms, thistle, dandelions, fiddleheads). They cost their own item to plant; what is placed is the VANILLA object, which then regrows on its own and is harvested by Scarecrows. Restart after changing.");
             NaturePickableList = config("13 - Nature Pickables", "Nature Pickable List", Farming.NaturePickables.DefaultList,
-                "Comma-separated prefab names of wild pickables to make plantable. Only pickables that REGROW qualify - a one-shot pickable (stone, flint, ore) is skipped with a log line. Additions are picked up live; removals need a restart.");
+                "Comma-separated prefab names of wild pickables to make plantable. Only pickables that REGROW qualify - a one-shot pickable (stone, flint, ore) is skipped with a log line. Additions and removals apply live (a removed name leaves the Cultivator; ones already planted stay).");
             NaturePickableCost = config("13 - Nature Pickables", "Planting Cost", 1,
                 new ConfigDescription("How many of the pickable's own item it costs to plant one (1 = one Raspberries plants a raspberry bush). Applies live. [Range: 1 - 10]", new AcceptableValueRange<int>(1, 10)));
             NaturePickableStartPicked = config("13 - Nature Pickables", "Start Bare", true,
@@ -335,6 +342,22 @@ namespace LetItGrow
             RegrowInPlaceMinutes = config("13 - Nature Pickables", "Regrow In Place Minutes", 240f,
                 new ConfigDescription("Minutes a plant from the Regrow In Place List takes to regrow, before Growth Speed Multiplier divides it (240 = the same as a wild mushroom). [Range: 1 - 5000]",
                     new AcceptableValueRange<float>(1f, 5000f)));
+
+            // ─────────────────────────────────────────────────────────
+            // 14 - Window (Local)
+            // ─────────────────────────────────────────────────────────
+            ScarecrowWindowX = config("14 - Window (Local)", "Scarecrow Panel X", -1f,
+                "Where the Scarecrow panel opens, in pixels from the left of the screen. Saved for you when you drag the panel by any empty part of it. -1 = the default spot. A spot off the screen is pulled back on.",
+                synchronizedSetting: false);
+            ScarecrowWindowY = config("14 - Window (Local)", "Scarecrow Panel Y", -1f,
+                "Where the Scarecrow panel opens, in pixels from the top of the screen. Saved for you when you drag the panel. -1 = the default spot.",
+                synchronizedSetting: false);
+
+            PlantModdedPickables = config("13 - Nature Pickables", "Plant Modded Pickables", true,
+                "Also makes plantable every regrowing wild plant ANOTHER MOD adds (its bushes, berries, mushrooms, herbs, flowers), found by itself when the world loads - no list editing. Only plants count: the item is a food, or the name says bush, berry, shrub, herb, flower, mushroom, plant, fern, fruit or similar. Vanilla's own are left to the Nature Pickable List. 'letitgrow pickables' in the console lists what was found. Applies live; the server's value wins.");
+            NaturePickableExcludeList = config("13 - Nature Pickables", "Exclude List", "",
+                "Comma-separated prefab names never to make plantable, even when the Nature Pickable List or Plant Modded Pickables would. For a modded pickable you do not want farmed. Takes it out of the Cultivator live; already planted ones stay as they are.");
+
             if (configFromBefore040)
             {
                 Farming.NaturePickables.UpgradeSavedList();

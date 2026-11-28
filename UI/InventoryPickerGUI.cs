@@ -45,6 +45,51 @@ namespace LetItGrow.UI
             _onPick = null;
         }
 
+        // ScarecrowUI calls this every frame, so the list stays beside the panel while the panel is dragged.
+        public static void FollowAnchor(Rect anchor)
+        {
+            if (_open && _anchor.width > 1f)
+            {
+                _anchor = anchor;
+            }
+        }
+
+        // 0.4.1 PLACEMENT GUARD. Up to 0.4.0 the list opened BELOW its anchor and, when that ran off the
+        // bottom, flipped ABOVE it - and above a 720 px Scarecrow panel at the top of the screen is a
+        // negative y. A Silo stocked with many kinds of seed made the list tall enough to flip, so it
+        // opened mostly off the top of the screen. Now:
+        //   * a panel anchor (the Scarecrow window) puts the list BESIDE it - right, else left, else on
+        //     top of it - top-aligned with the panel;
+        //   * a point anchor (the grid tool's screen centre) centres the list on that point;
+        //   * the list is never taller than the screen: rows past what fits scroll, with the vertical
+        //     bar always shown when they do, and a "scroll for more" line saying so;
+        //   * the final rect is clamped onto the screen in both axes.
+        private static Rect Place(float width, float height)
+        {
+            float x, y;
+            if (_anchor.width > 1f)
+            {
+                const float gap = 10f;
+                if (_anchor.xMax + gap + width <= Screen.width) x = _anchor.xMax + gap;
+                else if (_anchor.x - gap - width >= 0f) x = _anchor.x - gap - width;
+                else x = _anchor.x;
+                y = _anchor.y;
+            }
+            else
+            {
+                x = _anchor.x - width / 2f;
+                y = _anchor.y - height / 2f;
+            }
+            x = Mathf.Clamp(x, 0f, Mathf.Max(0f, Screen.width - width));
+            y = Mathf.Clamp(y, 0f, Mathf.Max(0f, Screen.height - height));
+            return new Rect(x, y, width, height);
+        }
+
+        private static float _margin;
+        private static Vector2 _size;
+        private static int _visibleRows;
+        private static bool _overflow;
+
         public static void Draw()
         {
             // Self-contained close the instant vanilla UI opens, same reversal as ScarecrowUI (see
@@ -64,54 +109,79 @@ namespace LetItGrow.UI
 
             GiltFrameTheme.EnsureBuilt(ThemeGold);
 
-            int visibleRows = Mathf.Min(MaxVisibleRows, Mathf.Max(1, _rows.Count));
-            float margin = GiltFrameTheme.Band + GiltFrameTheme.Pad;
-            float contentHeight = 28f + visibleRows * RowHeight + 36f;
-            float width = Width + margin * 2f;
-            float height = contentHeight + margin * 2f;
+            _margin = GiltFrameTheme.Band + GiltFrameTheme.Pad;
+            float chrome = TitleHeight + FooterHeight + _margin * 2f;
+            int fitRows = Mathf.Max(1, Mathf.FloorToInt((Screen.height - 20f - chrome - NoteHeight) / RowHeight));
+            _visibleRows = Mathf.Min(MaxVisibleRows, fitRows, Mathf.Max(1, _rows.Count));
+            _overflow = _rows.Count > _visibleRows;
 
-            float x = _anchor.x;
-            float y = _anchor.y + _anchor.height;
-            if (y + height > Screen.height)
-            {
-                y = _anchor.y - height;
-            }
+            float width = Mathf.Min(Width + _margin * 2f, Screen.width);
+            float height = chrome + _visibleRows * RowHeight + (_overflow ? NoteHeight : 0f);
 
-            Rect win = new Rect(x, y, width, height);
+            // A GUI.Window since 0.4.1, not a bare draw from OnGUI: IMGUI draws and hit-tests every window
+            // AFTER all non-window GUI, so a bare picker that overlapped the Scarecrow window (a narrow
+            // screen) was under it and lost its clicks to it. Brought to the front every frame.
+            int id = "LetItGrow_InventoryPicker".GetHashCode();
+            _size = new Vector2(width, height);
+            GUI.Window(id, Place(width, height), DrawWindow, GUIContent.none, GUIStyle.none);
+            GUI.BringWindowToFront(id);
+        }
+
+        private const float TitleHeight = 28f;
+        private const float FooterHeight = 36f;
+        private const float NoteHeight = 20f;
+
+        private static void DrawWindow(int id)
+        {
+            // Window-local coordinates from here on (inside a GUI.Window callback).
+            Rect win = new Rect(0f, 0f, _size.x, _size.y);
             GiltFrameTheme.DrawPanelFill(win);
             GiltFrameTheme.DrawFrame(win);
 
-            // ABSOLUTE SCREEN COORDINATES, not window-relative. This picker is drawn straight from
-            // Plugin.OnGUI rather than inside a GUI.Window, so there is no window-local coordinate
-            // space for GUILayout.BeginArea to inherit - passing a rect at (margin, margin) put every
-            // row at the TOP-LEFT CORNER OF THE SCREEN while the frame drew correctly somewhere else
-            // entirely. It looked exactly like an empty list, which is how it was reported.
-            Rect content = new Rect(win.x + margin, win.y + margin, width - 2f * margin, height - 2f * margin);
+            Rect content = new Rect(_margin, _margin, win.width - 2f * _margin, win.height - 2f * _margin);
             GUILayout.BeginArea(content);
             GUILayout.Label(_title, GiltFrameTheme.Header);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.Height(visibleRows * RowHeight));
+            // No horizontal bar ever (rows clip to the width); the vertical one is forced on when rows
+            // overflow, so it is plain that the list goes on. The mouse wheel scrolls it too.
+            _scroll = GUILayout.BeginScrollView(_scroll, false, _overflow, GUIStyle.none, GUI.skin.verticalScrollbar,
+                GUI.skin.scrollView, GUILayout.Height(_visibleRows * RowHeight));
             if (_rows.Count == 0)
             {
                 GUILayout.Label("(nothing found)", GiltFrameTheme.Note);
             }
+            object picked = null;
+            bool pickedAny = false;
             foreach ((string label, object value) row in _rows)
             {
                 if (GUILayout.Button(row.label, GiltFrameTheme.Row, GUILayout.Height(RowHeight)))
                 {
-                    Action<object> callback = _onPick;
-                    object picked = row.value;
-                    Close();
-                    callback?.Invoke(picked);
+                    picked = row.value;
+                    pickedAny = true;
                 }
             }
             GUILayout.EndScrollView();
 
-            if (GUILayout.Button("Cancel", GiltFrameTheme.Button))
+            if (_overflow)
+            {
+                GUILayout.Label($"{_rows.Count} to choose from - scroll for more", GiltFrameTheme.Note, GUILayout.Height(NoteHeight));
+            }
+
+            bool cancel = GUILayout.Button("Cancel", GiltFrameTheme.Button);
+            GUILayout.EndArea();
+
+            // Acted on after every layout scope is closed, so a callback that opens or closes windows
+            // can never leave the GUILayout stack unbalanced.
+            if (pickedAny)
+            {
+                Action<object> callback = _onPick;
+                Close();
+                callback?.Invoke(picked);
+            }
+            else if (cancel)
             {
                 Close();
             }
-            GUILayout.EndArea();
         }
     }
 }

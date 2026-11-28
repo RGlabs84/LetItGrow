@@ -61,8 +61,8 @@ namespace LetItGrow.Farming
             try
             {
                 new Terminal.ConsoleCommand("letitgrow",
-                    "letitgrow count <radius> [keep] | letitgrow purge <radius> [keep] - admin only. Counts / removes STACKED crop pickables around you (mature crops planted on top of each other), keeping <keep> per spot (default 1). Purge destroys without drops and never runs on its own.",
-                    Run, optionsFetcher: () => new List<string> { "count", "purge" });
+                    "letitgrow pickables - lists the plantable wild pickables, the ones other mods add, and why any is skipped. letitgrow count <radius> [keep] | letitgrow purge <radius> [keep] - admin only. Counts / removes STACKED crop pickables around you (mature crops planted on top of each other), keeping <keep> per spot (default 1). Purge destroys without drops and never runs on its own.",
+                    Run, optionsFetcher: () => new List<string> { "pickables", "count", "purge" });
             }
             catch (Exception ex)
             {
@@ -76,9 +76,18 @@ namespace LetItGrow.Farming
             void Say(string text) => terminal?.AddString("LetItGrow: " + text);
 
             string sub = args.Length > 1 ? args[1].ToLowerInvariant() : "";
+            if (sub == "pickables")
+            {
+                // Read-only, so no admin check: it only describes this game's own loaded prefabs.
+                foreach (string line in NaturePickables.DescribePickables())
+                {
+                    Say(line);
+                }
+                return;
+            }
             if (sub != "count" && sub != "purge")
             {
-                Say("usage: letitgrow count <radius> [keep]  |  letitgrow purge <radius> [keep]  (stand at the farm; radius in metres, keep = crops left per spot, default 1)");
+                Say("usage: letitgrow pickables  |  letitgrow count <radius> [keep]  |  letitgrow purge <radius> [keep]  (stand at the farm; radius in metres, keep = crops left per spot, default 1)");
                 return;
             }
             bool dryRun = sub == "count";

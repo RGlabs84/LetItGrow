@@ -5,7 +5,7 @@
     <AssemblyName>LetItGrow</AssemblyName>
     <RootNamespace>LetItGrow</RootNamespace>
     <Description>A Valheim mod that gives full control over how planted crops and tree saplings grow.</Description>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
