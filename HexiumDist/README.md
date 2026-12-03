@@ -3,7 +3,7 @@
 # 🌾 LetItGrow
 
 ![ᛒ LETITGROW · A FARM THAT TENDS ITSELF](https://img.shields.io/badge/LETITGROW-A_FARM_THAT_TENDS_ITSELF-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxVjEzTTMgMUw4IDRMMyA3TDggMTBMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRjMTljIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 0.4.1](https://img.shields.io/badge/VERSION-0.4.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.5.0](https://img.shields.io/badge/VERSION-0.5.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER & CLIENT · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%26_CLIENT-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚡ **18×** | 🫐 **11** | 🧑‍🌾 **40 m** | 🌙 **All night** |
@@ -20,7 +20,15 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 
 ---
 
-![ᛞ NEW IN 0.4.1 · A PANEL THAT STAYS PUT](https://img.shields.io/badge/NEW_IN_0.4.1-A_PANEL_THAT_STAYS_PUT-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.5.0 · THE FOREST GROWS BACK](https://img.shields.io/badge/NEW_IN_0.5.0-THE_FOREST_GROWS_BACK-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+
+**Fell a tree and its stump grows back into the same tree, 6 minutes later** (`Stump Regrow Seconds`, real time).
+
+🔹 **Same kind, same size, same spot** · 🔹 **Nobody has to be near:** the server regrows it, even while the server is empty, and time it was down counts · 🔹 **Chop the stump away and nothing comes back** there · 🔹 **A falling log no longer breaks its stump** · 🔹 Never two trees on one spot · 🔹 `letitgrow stumps` (server or host console) says how many are waiting · 🔹 `Stump Regrowth Enabled` off puts vanilla stumps back
+
+---
+
+![ᛞ SINCE 0.4.1 · A PANEL THAT STAYS PUT](https://img.shields.io/badge/SINCE_0.4.1-A_PANEL_THAT_STAYS_PUT-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YzE5YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
 🔹 **Other mods' bushes are plantable** by themselves (`Plant Modded Pickables`; `letitgrow pickables` lists them) · 🔹 **Drag the Scarecrow panel** by any empty part; it opens there next time · 🔹 **The crop list fits the screen:** it opens beside the panel and scrolls when a Silo holds many kinds of seed · 🔹 Scrolling a list no longer zooms the camera · 🔹 Works with 0.4.0 servers and players both ways
 
@@ -258,8 +266,8 @@ What you plant is the real vanilla object.
 |---|---|---|---|
 | **G** | grid mode (Cultivator) | `letitgrow count <radius> [keep]` | **admins:** count the stacked crops round you |
 | **`[` / `]`** | grid rows | `letitgrow purge <radius> [keep]` | **admins:** remove them |
-| **`-` / `=`** | grid columns | | |
-| **`,` / `.`** | grid spacing | | |
+| **`-` / `=`** | grid columns | `letitgrow pickables` | list other mods' bushes the Cultivator can plant |
+| **`,` / `.`** | grid spacing | `letitgrow stumps` | **server or host:** how many felled trees are waiting to grow back |
 | **P** | grid seed source | | |
 | **Middle mouse** | plant the grid (left-click does too) | | |
 | **E** on a Scarecrow | its panel | | |
@@ -405,6 +413,8 @@ All safe to leave alone. **Configuration Manager** (`F1`) in game, or `BepInEx/c
 | 13 - Nature Pickables | `Planting Cost` · `Start Bare` · `Sprout Scale` · `Cultivated Ground Only` | what a planting costs (1), whether it starts bare (on), how big a bare sprout is (0.5), cultivated ground only (on) |
 | 13 - Nature Pickables | `Regrow In Place List` | which sapling-grown, one-time plants stay and regrow (Magecap and Jotun Puffs; empty is off) |
 | 13 - Nature Pickables | `Regrow In Place Minutes` | how long they take (240), before the growth speed divides it |
+| 15 - Stump Regrowth | `Stump Regrowth Enabled` | felled trees' stumps grow back, and logs do not break stumps (on) |
+| 15 - Stump Regrowth | `Stump Regrow Seconds` | real seconds from felling to a tree again (360); the growth speed does not change it |
 
 </details>
 
