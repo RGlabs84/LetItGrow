@@ -242,8 +242,8 @@ What you plant is the real vanilla object.
 |---|---|---|---|
 | **G** | grid mode (Cultivator) | `letitgrow count <radius> [keep]` | **admins:** count the stacked crops round you |
 | **`[` / `]`** | grid rows | `letitgrow purge <radius> [keep]` | **admins:** remove them |
-| **`-` / `=`** | grid columns | | |
-| **`,` / `.`** | grid spacing | | |
+| **`-` / `=`** | grid columns | `letitgrow pickables` | list other mods' bushes the Cultivator can plant |
+| **`,` / `.`** | grid spacing | `letitgrow stumps` | **server or host:** how many felled trees are waiting to grow back |
 | **P** | grid seed source | | |
 | **Middle mouse** | plant the grid (left-click does too) | | |
 | **E** on a Scarecrow | its panel | | |
