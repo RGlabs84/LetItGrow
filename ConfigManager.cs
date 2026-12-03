@@ -133,6 +133,10 @@ namespace LetItGrow
         public static SyncedConfigEntry<float> ScarecrowWindowX = null;
         public static SyncedConfigEntry<float> ScarecrowWindowY = null;
 
+        // 15 - Stump Regrowth
+        public static SyncedConfigEntry<bool> StumpRegrowEnabled = null;
+        public static SyncedConfigEntry<float> StumpRegrowSeconds = null;
+
         public static void Init()
         {
             // Read before the first Bind, which rewrites the file: a config that exists but has never
@@ -357,6 +361,13 @@ namespace LetItGrow
                 "Also makes plantable every regrowing wild plant ANOTHER MOD adds (its bushes, berries, mushrooms, herbs, flowers), found by itself when the world loads - no list editing. Only plants count: the item is a food, or the name says bush, berry, shrub, herb, flower, mushroom, plant, fern, fruit or similar. Vanilla's own are left to the Nature Pickable List. 'letitgrow pickables' in the console lists what was found. Applies live; the server's value wins.");
             NaturePickableExcludeList = config("13 - Nature Pickables", "Exclude List", "",
                 "Comma-separated prefab names never to make plantable, even when the Nature Pickable List or Plant Modded Pickables would. For a modded pickable you do not want farmed. Takes it out of the Cultivator live; already planted ones stay as they are.");
+
+            // 15 - Stump Regrowth (0.5.0) - see Farming/StumpRegrow.cs
+            StumpRegrowEnabled = config("15 - Stump Regrowth", "Stump Regrowth Enabled", true,
+                "A felled tree's stump grows back into the same tree after 'Stump Regrow Seconds' of real time (server-side; nobody has to be near). A stump someone chops away does not come back, and a falling or rolling log no longer breaks stumps while this is on. Off: vanilla stumps.");
+            StumpRegrowSeconds = config("15 - Stump Regrowth", "Stump Regrow Seconds", 360f,
+                new ConfigDescription("Real seconds from felling until the stump is a tree again. Counts while the server is empty or down. Not changed by the Growth Speed Multiplier. [Range: 30 - 604800]",
+                    new AcceptableValueRange<float>(30f, 604800f)));
 
             if (configFromBefore040)
             {

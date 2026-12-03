@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0] — Valheim 1.0.32 — 2026-12-03
+
+Works with 0.4.x servers and players both ways (`MinimumRequiredVersion` stays 0.4.0). A tree felled by a
+player on 0.4.x is not recorded, so its stump does not regrow; update everyone together for the full effect.
+
+### Added
+
+- **Stumps grow back.** A felled tree's stump becomes the same tree again (same kind, size and turn) after
+  **`Stump Regrow Seconds`** (new section `15 - Stump Regrowth`, default 360 = 6 minutes) of real time.
+  The server does it from its own records, so nobody has to be near, it carries on while the server is
+  empty, and time the server was down counts. The list is kept per world in
+  `BepInEx/config/LetItGrow/stumps-<world>.txt`.
+- A stump someone chops away does not come back, and a tree never grows where another tree already stands.
+- **Falling and rolling logs no longer break stumps** while stump regrowth is on.
+- **`Stump Regrowth Enabled`** (on) switches all of it off, back to vanilla stumps.
+- **`letitgrow stumps`** console command (server or host): how many stumps are waiting and when the next is due.
+
 ## [0.4.1] — Valheim 1.0.31 — 2026-11-27
 
 Client-side fixes only. Works with a 0.4.0 server and 0.4.0 clients in both directions

@@ -61,8 +61,8 @@ namespace LetItGrow.Farming
             try
             {
                 new Terminal.ConsoleCommand("letitgrow",
-                    "letitgrow pickables - lists the plantable wild pickables, the ones other mods add, and why any is skipped. letitgrow count <radius> [keep] | letitgrow purge <radius> [keep] - admin only. Counts / removes STACKED crop pickables around you (mature crops planted on top of each other), keeping <keep> per spot (default 1). Purge destroys without drops and never runs on its own.",
-                    Run, optionsFetcher: () => new List<string> { "pickables", "count", "purge" });
+                    "letitgrow pickables - lists the plantable wild pickables, the ones other mods add, and why any is skipped. letitgrow stumps - (server/host) how many felled stumps are waiting to regrow. letitgrow count <radius> [keep] | letitgrow purge <radius> [keep] - admin only. Counts / removes STACKED crop pickables around you (mature crops planted on top of each other), keeping <keep> per spot (default 1). Purge destroys without drops and never runs on its own.",
+                    Run, optionsFetcher: () => new List<string> { "pickables", "stumps", "count", "purge" });
             }
             catch (Exception ex)
             {
@@ -83,6 +83,14 @@ namespace LetItGrow.Farming
                 {
                     Say(line);
                 }
+                return;
+            }
+            if (sub == "stumps")
+            {
+                // Read-only. The list lives on the server; a client only has its own (empty) copy.
+                Say(ZNet.instance != null && ZNet.instance.IsServer()
+                    ? StumpRegrow.Describe()
+                    : "the stump list is kept on the server - run this on the server or host.");
                 return;
             }
             if (sub != "count" && sub != "purge")

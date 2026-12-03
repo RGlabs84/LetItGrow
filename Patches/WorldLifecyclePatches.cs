@@ -24,6 +24,8 @@ namespace LetItGrow.Patches
                 // The admin crop-purge request rides the same routed-RPC path (handler is a no-op
                 // off the server; replies come back through ScarecrowSettingsRpc's toast).
                 CropPurge.OnZNetStart();
+                // Every peer registers (felling clients send, the server records and regrows).
+                StumpRegrow.OnZNetStart();
 
                 // Only the server holds the whole ZDO table, so only the server can enumerate every
                 // standing Scarecrow; a client never needs the full list (it only ever interacts with
@@ -49,6 +51,7 @@ namespace LetItGrow.Patches
             {
                 ScarecrowKeeper.Stop();
                 FarmStatsExport.Stop();
+                StumpRegrow.OnZNetShutdown();
             }
             catch (Exception ex)
             {
