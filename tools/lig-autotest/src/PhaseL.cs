@@ -23,7 +23,7 @@ namespace LigClientTest
     public partial class AutoTest
     {
         static readonly string[] Langs9L = { "English", "German", "French", "Spanish", "Portuguese_Brazilian", "Russian", "Polish", "Chinese", "Korean", "Japanese" };
-        static readonly HashSet<string> ShotLangs = new HashSet<string> { "German", "French", "Russian", "Chinese", "Japanese", "Korean" };
+        static readonly HashSet<string> ShotLangs = new HashSet<string>(Langs9L);   // every language: the long ones (Russian, German, Polish) clip first
         static bool MissingToken(string s) => System.Text.RegularExpressions.Regex.IsMatch(s ?? "", @"\[[A-Za-z0-9_]+\]");
 
         IEnumerator PhaseL()

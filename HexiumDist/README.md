@@ -3,7 +3,7 @@
 # 🌾 LetItGrow
 
 ![ᛒ LETITGROW · A FARM THAT TENDS ITSELF](https://img.shields.io/badge/LETITGROW-A_FARM_THAT_TENDS_ITSELF-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxVjEzTTMgMUw4IDRMMyA3TDggMTBMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRjMTljIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 0.5.1](https://img.shields.io/badge/VERSION-0.5.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.5.2](https://img.shields.io/badge/VERSION-0.5.2-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER & CLIENT · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%26_CLIENT-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚡ **18×** | 🫐 **11** | 🧑‍🌾 **40 m** | 🌙 **All night** |
@@ -20,7 +20,7 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 
 ---
 
-![ᛞ NEW IN 0.5.1 · LETITGROW SPEAKS YOUR LANGUAGE](https://img.shields.io/badge/NEW_IN_0.5.1-LETITGROW_SPEAKS_YOUR_LANGUAGE-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.5.2 · LETITGROW SPEAKS YOUR LANGUAGE](https://img.shields.io/badge/NEW_IN_0.5.2-LETITGROW_SPEAKS_YOUR_LANGUAGE-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
 | You | It |
 |---|---|
@@ -28,10 +28,11 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 | **play in English, or any other language** | nothing changes: English, as before |
 | **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
 | **press Esc on a LetItGrow panel** | the panel closes and that is all: the pause menu no longer opens behind it |
+| **play in a long language** (Russian, German, Polish...) | 0.5.2: every word fits its panel; nothing is cut off at the edges |
 
 🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands, the farming export and the log stay English.
 
-🔹 **Mixed versions:** 0.5.1 changes no synced setting and no network message, so a 0.4.x or 0.5.0 player still joins a 0.5.1 server, and the other way round. A player on an older LetItGrow simply sees English; the server's answers to a Scarecrow change reach a 0.5.1 player in their own language either way. A character that already knew the Scarecrow and Farm Silo is not shown them as new again.
+🔹 **Mixed versions:** 0.5.2 changes no synced setting and no network message, so a 0.4.x or 0.5.0 player still joins a 0.5.2 server, and the other way round. A player on an older LetItGrow simply sees English; the server's answers to a Scarecrow change reach a 0.5.2 player in their own language either way. A character that already knew the Scarecrow and Farm Silo is not shown them as new again.
 
 ---
 

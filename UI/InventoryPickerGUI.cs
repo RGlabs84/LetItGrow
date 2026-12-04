@@ -36,8 +36,11 @@ namespace LetItGrow.UI
             _anchor = anchor;
             _onPick = onPick;
             _scroll = Vector2.zero;
+            _contentWidth = 0f;
             _open = true;
         }
+
+        private static float _contentWidth;
 
         public static void Close()
         {
@@ -115,7 +118,16 @@ namespace LetItGrow.UI
             _visibleRows = Mathf.Min(MaxVisibleRows, fitRows, Mathf.Max(1, _rows.Count));
             _overflow = _rows.Count > _visibleRows;
 
-            float width = Mathf.Min(Width + _margin * 2f, Screen.width);
+            // 0.5.2: as wide as its longest row and its title need (at least the old 470 px), as far as the screen allows -
+            // in 0.5.1 Russian and German rows were cut at the right edge. Measured once per open (Open resets it).
+            if (_contentWidth <= 0f)
+            {
+                float need = GiltFrameTheme.Header.CalcSize(new GUIContent(_title)).x;
+                foreach ((string label, object value) row in _rows)
+                    need = Mathf.Max(need, GiltFrameTheme.Row.CalcSize(new GUIContent(row.label)).x);
+                _contentWidth = Mathf.Max(Width, need + 28f);   // + the vertical scroll bar
+            }
+            float width = Mathf.Min(_contentWidth + _margin * 2f, Screen.width - 20f);
             float height = chrome + _visibleRows * RowHeight + (_overflow ? NoteHeight : 0f);
 
             // A GUI.Window since 0.4.1, not a bare draw from OnGUI: IMGUI draws and hit-tests every window

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.2] — Valheim 1.0.32 — 2026-12-04
+
+Display fix for 0.5.1's languages. Works with 0.4.x, 0.5.0 and 0.5.1 servers and players both ways
+(`MinimumRequiredVersion` stays 0.4.0); nothing synced or sent over the network changed.
+
+### Fixed
+
+- **Every language fits its panel.** Seen in 0.5.1 in-game screenshots: in Russian the Silo Range row pushed
+  **Link Silos** off the Scarecrow panel, the **Rectangle** button and the Silo link window's title were cut off,
+  and the line saying how far the farm reaches ran off the panel; in Russian and German the crop list cut its rows
+  at the right edge. Now **Link Silos** has its own row, the panel's lines wrap, a window title or shape button that
+  is too long for its space is drawn smaller, and the crop list is as wide as its longest row.
+
 ## [0.5.1] — Valheim 1.0.32 — 2026-12-04
 
 Works with 0.4.x and 0.5.0 servers and players both ways (`MinimumRequiredVersion` stays 0.4.0): no synced

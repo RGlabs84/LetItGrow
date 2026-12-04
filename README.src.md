@@ -31,6 +31,7 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 | **play in English, or any other language** | nothing changes: English, as before |
 | **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
 | **press Esc on a LetItGrow panel** | the panel closes and that is all: the pause menu no longer opens behind it |
+| **play in a long language** (Russian, German, Polish...) | {{version}}: every word fits its panel; nothing is cut off at the edges |
 
 🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands, the farming export and the log stay English.
 

@@ -62,7 +62,6 @@ namespace LigClientTest
                 nv.GetZDO().Set(ZDOVars.s_creator, me.GetPlayerID());
                 nv.GetZDO().Set(ZDOVars.s_creatorName, me.GetPlayerName());
             }
-            go.GetComponent<Piece>()?.SetCreator(me.GetPlayerID());
             return go;
         }
 

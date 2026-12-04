@@ -40,7 +40,8 @@ namespace LigClientTest
                 ScarecrowUI.Open(Scarecrow);
                 yield return Sec(0.5f);
                 Rect r = ScarecrowUI._windowRect;
-                Check(ScarecrowUI.IsOpen && r.x == 20f && r.y == 20f, "U1 the Scarecrow panel opens at its default spot when none is saved", $"{R(r)}, open {ScarecrowUI.IsOpen}");
+                float wantY = Mathf.Min(20f, Mathf.Max(0f, Screen.height - r.height));   // a 720 px panel on a 720 px screen sits at y 0 (rule 4)
+                Check(ScarecrowUI.IsOpen && r.x == 20f && r.y == wantY, "U1 the Scarecrow panel opens at its default spot when none is saved (kept on the screen)", $"{R(r)} (want 20,{wantY:0}), open {ScarecrowUI.IsOpen}");
                 Check(OnScreen(r), "U2 the Scarecrow panel is on the screen and no taller than it", $"{R(r)} on {Screen.width}x{Screen.height}");
                 yield return Shot("U-scarecrow-panel");
 
@@ -74,18 +75,20 @@ namespace LigClientTest
                 // U5: a moved panel saves its spot once, when the mouse button is up (rule 3)
                 ScarecrowUI.Open(Scarecrow);
                 yield return Sec(0.3f);
+                // a spot the panel can keep on this screen (rule 4 clamps anything lower)
+                float spotY = Mathf.Min(45f, Mathf.Max(0f, Screen.height - ScarecrowUI._windowRect.height));
                 ScarecrowUI._windowRect.x = 123f;
-                ScarecrowUI._windowRect.y = 45f;
+                ScarecrowUI._windowRect.y = spotY;
                 ScarecrowUI._positionDirty = true;
                 yield return Sec(0.4f);
-                Check(ConfigManager.ScarecrowWindowX.Value == 123f && ConfigManager.ScarecrowWindowY.Value == 45f, "U5 a moved panel remembers its spot",
-                    $"config X {ConfigManager.ScarecrowWindowX.Value}, Y {ConfigManager.ScarecrowWindowY.Value} (want 123, 45)");
+                Check(ConfigManager.ScarecrowWindowX.Value == 123f && ConfigManager.ScarecrowWindowY.Value == spotY, "U5 a moved panel remembers its spot",
+                    $"config X {ConfigManager.ScarecrowWindowX.Value}, Y {ConfigManager.ScarecrowWindowY.Value} (want 123, {spotY:0})");
                 ScarecrowUI.Close();
                 yield return null;
                 ScarecrowUI.Open(Scarecrow);
                 yield return Sec(0.3f);
                 Rect back = ScarecrowUI._windowRect;
-                Check(back.x == 123f && back.y == 45f, "U6 it opens where it was left", R(back));
+                Check(back.x == 123f && back.y == spotY, "U6 it opens where it was left", $"{R(back)} (want 123,{spotY:0})");
                 ScarecrowUI.Close();
                 ConfigManager.ScarecrowWindowX.Value = 99999f;
                 ConfigManager.ScarecrowWindowY.Value = 99999f;

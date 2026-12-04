@@ -101,7 +101,7 @@ namespace LetItGrow.UI
         private static void DrawWindow(int id)
         {
             Rect win = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
-            GiltFrameTheme.DrawWindow(win, LigText.L(_scarecrow != null ? "lig_sl_title_links" : "lig_sl_title_silo"));
+            LigGui.DrawWindow(win, LigText.L(_scarecrow != null ? "lig_sl_title_links" : "lig_sl_title_silo"));
 
             // Rows are rebuilt on Layout only and reused for the events after it, so the number of
             // controls cannot change between IMGUI's layout and input passes within one frame.
@@ -181,8 +181,10 @@ namespace LetItGrow.UI
             GUILayout.BeginHorizontal(GUILayout.Height(RowHeight - 4f));
             GUILayout.Label(new GUIContent(row.Label, row.Tooltip), GiltFrameTheme.Value, GUILayout.ExpandWidth(true));
             GUI.enabled = row.Linked || row.CanLink;
-            if (GUILayout.Button(new GUIContent(LigText.L(row.Linked ? "lig_sl_unlink" : "lig_sl_link"), row.Tooltip),
-                    row.Linked ? GiltFrameTheme.Primary : GiltFrameTheme.Button, GUILayout.Width(90f)))
+            // 0.5.2: a word too long for the 90 px button is drawn smaller (the Russian "Привязать" touched both edges)
+            string word = LigText.L(row.Linked ? "lig_sl_unlink" : "lig_sl_link");
+            if (GUILayout.Button(new GUIContent(word, row.Tooltip),
+                    LigGui.Fit(row.Linked ? GiltFrameTheme.Primary : GiltFrameTheme.Button, word, 90f), GUILayout.Width(90f)))
             {
                 ScarecrowSettingsRpc.RequestLink(row.Scarecrow, row.Silo, row.SiloPos, link: !row.Linked);
                 SiloLinks.Invalidate();

@@ -38,6 +38,7 @@ namespace LetItGrow.Farming
         // dragging is a per-frame file write (BarrkUI audit, libs-Tools/IMPLEMENTATIONS/BarrkUI.md §4).
         // Every draw clamps the window onto the screen, so a spot saved at a bigger resolution comes back.
         private static bool _positionDirty;
+        private static float _bodyWidth = 360f;
         private static Vector2 _bodyScroll;
 
         public static void Open(ScarecrowController target)
@@ -159,9 +160,10 @@ namespace LetItGrow.Farming
         private static void DrawWindow(int id)
         {
             Rect win = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
-            GiltFrameTheme.DrawWindow(win, LigText.L("lig_sc_title"));
+            LigGui.DrawWindow(win, LigText.L("lig_sc_title"));
 
             Rect body = GiltFrameTheme.Body(win);
+            _bodyWidth = body.width;
             GUILayout.BeginArea(body);
             GUILayout.BeginVertical();
 
@@ -186,8 +188,10 @@ namespace LetItGrow.Farming
                 linkedMode
                     ? LigText.L("lig_sc_silos_linked_tip")
                     : LigText.L("lig_sc_silos_auto_tip", siloRange.ToString("0")));
+            // 0.5.2: the range and its steppers on one row, Link Silos on its own below - in Russian the longer label
+            // pushed the button off the panel (0.5.1 in-game screenshots).
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent(LigText.L("lig_sc_silo_range", siloRange.ToString("0")), SiloRangeTooltip), GiltFrameTheme.Value, GUILayout.MinWidth(140f));   // 9L: German/Russian run longer
+            GUILayout.Label(new GUIContent(LigText.L("lig_sc_silo_range", siloRange.ToString("0")), SiloRangeTooltip), LigGui.WrapValue, GUILayout.ExpandWidth(true));
             if (GUILayout.Button(new GUIContent("-", SiloRangeTooltip), GiltFrameTheme.Button, GUILayout.Width(30f)))
             {
                 Send(siloRange: Mathf.Clamp(Mathf.Round(siloRange) - 1f, SiloLinks.MinRange, SiloLinks.MaxRange));
@@ -196,13 +200,14 @@ namespace LetItGrow.Farming
             {
                 Send(siloRange: Mathf.Clamp(Mathf.Round(siloRange) + 1f, SiloLinks.MinRange, SiloLinks.MaxRange));
             }
-            if (GUILayout.Button(new GUIContent(LigText.L("lig_sc_link_silos"), LigText.L("lig_sc_link_silos_tip")), GiltFrameTheme.Button))
+            GUILayout.EndHorizontal();
+            string link = LigText.L("lig_sc_link_silos");
+            if (GUILayout.Button(new GUIContent(link, LigText.L("lig_sc_link_silos_tip")), LigGui.Fit(GiltFrameTheme.Button, link, body.width - 20f)))
             {
                 ScarecrowController target = _target;
                 Rect at = _windowRect;
                 GuiQueue.Defer(() => SiloLinkUI.OpenForScarecrow(target, at));
             }
-            GUILayout.EndHorizontal();
             if (_target.IsSiloFull())
             {
                 Label(LigText.L("lig_sc_full"), LigText.L("lig_sc_full_tip"));
@@ -357,8 +362,9 @@ namespace LetItGrow.Farming
                 seedRatio ?? _target.GetSeedRatio());
         }
 
+        // Status lines wrap (menus schema v2 rule 13; 0.5.2: the Russian reach line ran off the panel in 0.5.1).
         private static void Label(string text, string tooltip) =>
-            GUILayout.Label(new GUIContent(text, tooltip), GiltFrameTheme.Value);
+            GUILayout.Label(new GUIContent(text, tooltip), LigGui.WrapValue);
 
         private static bool Button(string text, string tooltip) =>
             GUILayout.Button(new GUIContent(text, tooltip), GiltFrameTheme.Button);
@@ -366,7 +372,7 @@ namespace LetItGrow.Farming
         private static void DrawStepper(string label, float value, float min, float max, float step, string tooltip, System.Action<float> set)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent($"{label}: {value:0.#}", tooltip), GiltFrameTheme.Value, GUILayout.Width(180f));
+            GUILayout.Label(new GUIContent($"{label}: {value:0.#}", tooltip), LigGui.WrapValue, GUILayout.Width(180f));
             if (GUILayout.Button(new GUIContent("-", tooltip), GiltFrameTheme.Button, GUILayout.Width(30f)))
             {
                 set(Mathf.Clamp(value - step, min, max));
@@ -437,7 +443,11 @@ namespace LetItGrow.Farming
         private static void DrawShapeButton(FarmArea area, FarmShape shape, string label)
         {
             bool selected = area.Shape == shape;
-            if (GUILayout.Button(new GUIContent(label, ShapeTooltip), selected ? GiltFrameTheme.Primary : GiltFrameTheme.Button)
+            // three buttons share the row: each gets a third, and a word too long for it is drawn smaller (0.5.2: the
+            // Russian "Прямоугольник" was cut off in 0.5.1)
+            float third = Mathf.Floor((_bodyWidth - 8f) / 3f);
+            GUIStyle style = LigGui.Fit(selected ? GiltFrameTheme.Primary : GiltFrameTheme.Button, label, third);
+            if (GUILayout.Button(new GUIContent(label, ShapeTooltip), style, GUILayout.Width(third))
                 && !selected)
             {
                 // Size and rotation carried across; the server clamps (a 40 m circle becomes the largest
@@ -466,7 +476,7 @@ namespace LetItGrow.Farming
         private static void DrawWrappingStepper(string label, float value, float step, float period, string tooltip, System.Action<float> set)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent($"{label}: {value:0}°", tooltip), GiltFrameTheme.Value, GUILayout.Width(180f));
+            GUILayout.Label(new GUIContent($"{label}: {value:0}°", tooltip), LigGui.WrapValue, GUILayout.Width(180f));
             if (GUILayout.Button(new GUIContent("-", tooltip), GiltFrameTheme.Button, GUILayout.Width(30f)))
             {
                 set(Mathf.Repeat(Mathf.Round((value - step) / step) * step, period));
