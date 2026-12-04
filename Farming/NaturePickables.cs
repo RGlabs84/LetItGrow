@@ -387,9 +387,7 @@ namespace LetItGrow.Farming
             // The item's own token ("$item_raspberries"): the build menu localizes it, so the piece
             // reads "Raspberries" in every language and matches the seed picker's wording.
             pieceComponent.m_name = item.m_itemData.m_shared.m_name;
-            pieceComponent.m_description =
-                "Planted from the wild - the real thing, exactly as it grows in the world. Regrows on its own; " +
-                "a Scarecrow harvests it every time it does.";
+            pieceComponent.m_description = "$lig_piece_wild_desc";
             pieceComponent.m_icon = item.m_itemData.GetIcon();
             pieceComponent.m_category = Piece.PieceCategory.Misc;
             pieceComponent.m_resources = new[]
@@ -1202,18 +1200,13 @@ namespace LetItGrow.Farming
                 : total;
 
             string timer = remaining <= 0.0
-                ? $"{name}\nRegrowing..."
-                : $"{name}\nRegrows in {Format(remaining)}";
+                ? $"{name}\n{LigText.L("lig_wild_regrowing")}"
+                : $"{name}\n{LigText.L("lig_wild_regrows_in", LigText.Duration(remaining))}";
 
             __result = inPlace
                 ? $"{timer}{removePrompt}"
                 : timer;
         }
 
-        private static string Format(double seconds)
-        {
-            TimeSpan t = TimeSpan.FromSeconds(seconds);
-            return t.TotalHours >= 1.0 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m {t.Seconds}s";
-        }
     }
 }

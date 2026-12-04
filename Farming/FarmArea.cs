@@ -208,14 +208,21 @@ namespace LetItGrow.Farming
         /// The area in one short phrase for the panel, hover text and the farming export. Quoted in FULL
         /// widths - see the note at the top of this file about which unit the player thinks in.
         /// </summary>
-        public string Describe()
+        public string Describe() => Describe(english: true);
+
+        /// <summary>The same phrase in the player's language (hover text, the panel). 9L, 0.5.1.</summary>
+        public string DescribeLocal() => Describe(english: false);
+
+        // English for the farming export, the log and the server's "settings saved" answer (matched back on receipt).
+        private string Describe(bool english)
         {
-            string turned = Yaw > 0.05f ? $", turned {Yaw:0}°" : "";
+            string w = (HalfX * 2f).ToString("0.#"), l = (HalfZ * 2f).ToString("0.#"), yaw = Yaw.ToString("0");
+            bool turned = Yaw > 0.05f;
             switch (Shape)
             {
-                case FarmShape.Square: return $"{HalfX * 2f:0.#}m square{turned}";
-                case FarmShape.Rectangle: return $"{HalfX * 2f:0.#} x {HalfZ * 2f:0.#}m rectangle{turned}";
-                default: return $"{HalfX:0.#}m circle";
+                case FarmShape.Square: return turned ? LigText.Pick(english, "lig_area_square_turned", w, yaw) : LigText.Pick(english, "lig_area_square", w);
+                case FarmShape.Rectangle: return turned ? LigText.Pick(english, "lig_area_rectangle_turned", w, l, yaw) : LigText.Pick(english, "lig_area_rectangle", w, l);
+                default: return LigText.Pick(english, "lig_area_circle", HalfX.ToString("0.#"));
             }
         }
 

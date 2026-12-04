@@ -5,7 +5,7 @@
     <AssemblyName>LetItGrow</AssemblyName>
     <RootNamespace>LetItGrow</RootNamespace>
     <Description>A Valheim mod that gives full control over how planted crops and tree saplings grow.</Description>
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -38,6 +38,8 @@
     <!-- The actual Unity project (Library/PackageCache/etc. contain their own .cs files that the
          SDK-style default glob would otherwise sweep into this DLL's compile). Not part of the mod. -->
     <Compile Remove="Unity\**" />
+    <!-- the in-game client test driver (tools/lig-autotest) never ships in the mod -->
+    <Compile Remove="tools\**" />
     <EmbeddedResource Remove="Unity\**" />
     <None Remove="Unity\**" />
   </ItemGroup>
@@ -156,6 +158,11 @@
     <EmbeddedResource Include="Art\farm_silo_icon_alt.png">
       <LogicalName>letitgrow_farmsilo_icon</LogicalName>
     </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 9L (0.5.1): the built-in languages, embedded as LetItGrow.Translations.<Language>.json (UI/LigLocalization.cs). -->
+    <EmbeddedResource Include="Translations\**\letitgrow.json" LogicalName="LetItGrow.Translations.$([System.String]::Copy('%(RecursiveDir)').Replace('\','').Replace('/','')).json" />
   </ItemGroup>
 
 </Project>

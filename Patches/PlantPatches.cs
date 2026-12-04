@@ -75,8 +75,8 @@ namespace LetItGrow.Patches
 
             double remaining = __instance.GetGrowTime() - __instance.TimeSincePlanted();
             __result += remaining <= 0.0
-                ? "\nReady to harvest"
-                : $"\nReady in {FormatRemaining(remaining)}";
+                ? "\n" + LigText.L("lig_plant_ready")
+                : "\n" + LigText.L("lig_plant_ready_in", LigText.Duration(remaining));
 
             Player local = Player.m_localPlayer;
             if (local != null && local.InPlaceMode() && (Player_UpdatePlacement_GridPatch.IsCultivatorTableActive(local) || (local.m_buildPieces != null && local.m_buildPieces.m_canRemovePieces)))
@@ -87,10 +87,5 @@ namespace LetItGrow.Patches
             }
         }
 
-        private static string FormatRemaining(double seconds)
-        {
-            TimeSpan t = TimeSpan.FromSeconds(seconds);
-            return t.TotalHours >= 1.0 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m {t.Seconds}s";
-        }
     }
 }

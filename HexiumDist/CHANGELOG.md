@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.5.1] — Valheim 1.0.32 — 2026-12-04
+
+Works with 0.4.x and 0.5.0 servers and players both ways (`MinimumRequiredVersion` stays 0.4.0): no synced
+setting and no network message changed. A player on an older LetItGrow simply sees English.
+
+### Added
+
+- **LetItGrow speaks your game language ("9L").** German, French, Spanish, Portuguese (Brazil), Russian, Polish,
+  Chinese (Simplified), Korean and Japanese, plus English: the Scarecrow and Farm Silo panels and their tips, the
+  Silo link panel, the crop picker, the build menu's Scarecrow and Farm Silo, the hover text and grow timers, the
+  grid tool's messages, and the server's answers to a Scarecrow change. **The nine languages are machine
+  translations** until a native speaker corrects them.
+- **Fix a word or add a language with no rebuild:** `BepInEx/config/LetItGrow/Translations/<Language>/*.json`
+  overrides the built-in words key by key; `TEMPLATE-English.json` beside it lists every word.
+- Config names and descriptions, console commands, the farming export and the log stay English.
+
+### Fixed
+
+- **Esc on a LetItGrow panel no longer also opens the pause menu.** Esc (or the pad's menu button) closes the
+  Scarecrow panel, the Silo link panel or the crop list, and nothing else (menus schema v2, rule 8b).
+- The grid tool's seed-source list showed a chest's raw name token (`$piece_chest...`); it shows the chest's name.
+
+### Changed
+
+- The Scarecrow and Farm Silo pieces are named by token now. A character that already knew them keeps knowing
+  them: no "new piece" message again.
+
 ## [0.5.0] — Valheim 1.0.32 — 2026-12-03
 
 Works with 0.4.x servers and players both ways (`MinimumRequiredVersion` stays 0.4.0). A tree felled by a

@@ -148,7 +148,7 @@ namespace LetItGrow.UI
                 GUI.skin.scrollView, GUILayout.Height(_visibleRows * RowHeight));
             if (_rows.Count == 0)
             {
-                GUILayout.Label("(nothing found)", GiltFrameTheme.Note);
+                GUILayout.Label(LigText.L("lig_pick_nothing"), GiltFrameTheme.Note);
             }
             object picked = null;
             bool pickedAny = false;
@@ -164,23 +164,22 @@ namespace LetItGrow.UI
 
             if (_overflow)
             {
-                GUILayout.Label($"{_rows.Count} to choose from - scroll for more", GiltFrameTheme.Note, GUILayout.Height(NoteHeight));
+                GUILayout.Label(LigText.L("lig_pick_more", _rows.Count), GiltFrameTheme.Note, GUILayout.Height(NoteHeight));
             }
 
-            bool cancel = GUILayout.Button("Cancel", GiltFrameTheme.Button);
+            bool cancel = GUILayout.Button(LigText.L("lig_ui_cancel"), GiltFrameTheme.Button);
             GUILayout.EndArea();
 
-            // Acted on after every layout scope is closed, so a callback that opens or closes windows
-            // can never leave the GUILayout stack unbalanced.
+            // Queued and run at the start of the next OnGUI pass (menus schema v2 rules 10b + 11): a pick can open,
+            // close or change windows, which must never happen inside a window callback.
             if (pickedAny)
             {
                 Action<object> callback = _onPick;
-                Close();
-                callback?.Invoke(picked);
+                GuiQueue.Defer(() => { Close(); callback?.Invoke(picked); });
             }
             else if (cancel)
             {
-                Close();
+                GuiQueue.Defer(Close);
             }
         }
     }

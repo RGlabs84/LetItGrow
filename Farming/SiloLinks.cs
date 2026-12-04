@@ -243,11 +243,11 @@ namespace LetItGrow.Farming
             Vector3 d = to - from;
             d.y = 0f;
             float distance = d.magnitude;
-            if (distance < 0.75f) return "right here";
+            if (distance < 0.75f) return LigText.L("lig_where_here");
             // Valheim's +Z is north, +X east.
             float bearing = Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f);
-            string[] points = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-            return $"{distance:0}m {points[Mathf.RoundToInt(bearing / 45f) % 8]}";
+            string[] points = { "lig_dir_n", "lig_dir_ne", "lig_dir_e", "lig_dir_se", "lig_dir_s", "lig_dir_sw", "lig_dir_w", "lig_dir_nw" };
+            return LigText.L("lig_where", distance.ToString("0"), LigText.L(points[Mathf.RoundToInt(bearing / 45f) % 8]));
         }
     }
 }

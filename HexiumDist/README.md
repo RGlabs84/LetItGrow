@@ -3,7 +3,7 @@
 # 🌾 LetItGrow
 
 ![ᛒ LETITGROW · A FARM THAT TENDS ITSELF](https://img.shields.io/badge/LETITGROW-A_FARM_THAT_TENDS_ITSELF-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxVjEzTTMgMUw4IDRMMyA3TDggMTBMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRjMTljIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 0.5.0](https://img.shields.io/badge/VERSION-0.5.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.5.1](https://img.shields.io/badge/VERSION-0.5.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER & CLIENT · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%26_CLIENT-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚡ **18×** | 🫐 **11** | 🧑‍🌾 **40 m** | 🌙 **All night** |
@@ -20,7 +20,22 @@ Then it adds a **Scarecrow** and a **Farm Silo**. Together they harvest, sweep u
 
 ---
 
-![ᛞ NEW IN 0.5.0 · THE FOREST GROWS BACK](https://img.shields.io/badge/NEW_IN_0.5.0-THE_FOREST_GROWS_BACK-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.5.1 · LETITGROW SPEAKS YOUR LANGUAGE](https://img.shields.io/badge/NEW_IN_0.5.1-LETITGROW_SPEAKS_YOUR_LANGUAGE-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+
+| You | It |
+|---|---|
+| **play in German, French, Spanish, Portuguese (BR), Russian, Polish, Chinese, Korean or Japanese** | every LetItGrow word follows your game language: the Scarecrow and Farm Silo panels and their tips, the build menu's Scarecrow and Farm Silo, the hover text and grow timers, the grid tool's messages, the server's answers |
+| **play in English, or any other language** | nothing changes: English, as before |
+| **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
+| **press Esc on a LetItGrow panel** | the panel closes and that is all: the pause menu no longer opens behind it |
+
+🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands, the farming export and the log stay English.
+
+🔹 **Mixed versions:** 0.5.1 changes no synced setting and no network message, so a 0.4.x or 0.5.0 player still joins a 0.5.1 server, and the other way round. A player on an older LetItGrow simply sees English; the server's answers to a Scarecrow change reach a 0.5.1 player in their own language either way. A character that already knew the Scarecrow and Farm Silo is not shown them as new again.
+
+---
+
+![ᛞ SINCE 0.5.0 · THE FOREST GROWS BACK](https://img.shields.io/badge/SINCE_0.5.0-THE_FOREST_GROWS_BACK-3d8f4b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YzE5YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
 **Fell a tree and its stump grows back into the same tree, 6 minutes later** (`Stump Regrow Seconds`, real time).
 
@@ -351,6 +366,19 @@ Early versions of LetItGrow could plant crops on top of each other on a farm who
 2. `letitgrow purge <radius> [keep]`: removes exactly those, a batch at a time, with no drops.
 
 It works even on a farm too big for the server to load, and the server checks that you are an admin. Nothing runs on its own, and at the default `keep` a lone wild mushroom near the farm is never "stacked".
+
+</details>
+
+<details>
+<summary>🌍 <b>Fix a word, or add your language</b></summary>
+
+LetItGrow speaks English plus nine languages, built in. To change a word, or add a language Valheim has that LetItGrow lacks, with no rebuild:
+
+1. Open `BepInEx/config/LetItGrow/Translations/TEMPLATE-English.json`: every LetItGrow word in English, rewritten whenever the English changes.
+2. Make a folder named after Valheim's own language name, e.g. `BepInEx/config/LetItGrow/Translations/German/` (or `Portuguese_Brazilian`, `Swedish`, ...), and put a `.json` file in it with only the keys you want to change.
+3. Keep `$1`, `$2`, `$3` where the English has them: the numbers and names go there. Restart the game.
+
+Your file wins over the built-in words, key by key; a key you leave out stays as built in, and English shows wherever a language has no word. A broken file is skipped with a warning in the log, never an error.
 
 </details>
 

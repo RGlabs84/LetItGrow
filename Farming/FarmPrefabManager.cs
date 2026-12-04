@@ -143,8 +143,8 @@ namespace LetItGrow.Farming
             _siloHash = FarmSiloPrefabName.GetStableHashCode();
 
             Piece piece = _siloClone.GetComponent<Piece>();
-            piece.m_name = "Farm Silo";
-            piece.m_description = "Stores seeds for Scarecrows to plant, and crops for them to deposit.";
+            piece.m_name = "$lig_piece_silo";            // 9L token since 0.5.1 (old name migrated: LigKnownPieces)
+            piece.m_description = "$lig_piece_silo_desc";
             // CRAFTING TAB (0.3.0), with the Scarecrow - the two are one machine and belong side by side.
             // Valheim 1.0's build menu has two views and each reads a different field: the category
             // tabs read m_category, the "by usage" view reads the m_usage tag bits. A clone inherits
@@ -195,8 +195,8 @@ namespace LetItGrow.Farming
             _scarecrowHash = ScarecrowPrefabName.GetStableHashCode();
 
             Piece piece = _scarecrowClone.GetComponent<Piece>();
-            piece.m_name = "Scarecrow";
-            piece.m_description = "Auto-harvests and auto-replants crops within its scan radius. Interact to configure.";
+            piece.m_name = "$lig_piece_scarecrow";       // 9L token since 0.5.1 (old name migrated: LigKnownPieces)
+            piece.m_description = "$lig_piece_scarecrow_desc";
             // Crafting tab in both build-menu views - see the Silo above for why both fields are set
             // (wood_pole2's inherited usage is "Building").
             piece.m_category = Piece.PieceCategory.Crafting;

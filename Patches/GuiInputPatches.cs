@@ -112,5 +112,36 @@ namespace LetItGrow.Patches
                 }
             }
         }
+
+        // 0.5.1, menus schema v2 rule 8b (libs-Tools/IMPLEMENTATIONS/MENUS-SCHEMA-V2.md): Esc closes OUR panels, not our
+        // panels AND the pause menu. Up to 0.5.0 LIG had no Esc handler of its own: Esc opened vanilla's pause menu
+        // (Menu.Update, decompile 1.0.32 Menu.cs:388-391) and the panels closed because a vanilla menu had come up, so one
+        // Esc closed the panel and left the game paused behind it. Now Plugin.Update closes every LIG panel on Esc (or the
+        // pad's menu button, which reaches the same Menu.Show) and Menu.Show is refused while one is open and on the frame
+        // Esc closed it: Menu.Update may run before or after Plugin.Update in a frame.
+        public static int ClosedByEscFrame = -1;
+
+        public static void CloseOnEsc()
+        {
+            if (!AnyOpen)
+            {
+                return;
+            }
+            if (!ZInput.GetKeyDown(KeyCode.Escape) && !ZInput.GetButtonDown("JoyMenu"))
+            {
+                return;
+            }
+            ClosedByEscFrame = Time.frameCount;
+            ScarecrowUI.Close();
+            SiloLinkUI.Close();
+            InventoryPickerGUI.Close();
+        }
+
+        [HarmonyPatch(typeof(Menu), nameof(Menu.Show))]
+        public static class Menu_Show_Patch
+        {
+            [HarmonyPrefix]
+            public static bool Prefix() => !AnyOpen && Time.frameCount != ClosedByEscFrame;
+        }
     }
 }

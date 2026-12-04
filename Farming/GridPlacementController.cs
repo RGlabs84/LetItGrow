@@ -83,7 +83,7 @@ namespace LetItGrow.Farming
             if (Input.GetKeyDown(ConfigManager.GridModeToggleKey.Value))
             {
                 GridModeActive = !GridModeActive;
-                Message(GridModeActive ? "Grid placement: ON" : "Grid placement: OFF");
+                Message(LigText.L(GridModeActive ? "lig_grid_on" : "lig_grid_off"));
                 // Field-debuggable over remote play: the HUD message is easy to miss on a stream,
                 // the log line is not.
                 Plugin.Log.LogInfo($"LetItGrow: grid mode {(GridModeActive ? "ON" : "OFF")} " +
@@ -98,32 +98,32 @@ namespace LetItGrow.Farming
             if (Input.GetKeyDown(ConfigManager.GridRowsIncreaseKey.Value))
             {
                 Rows = Mathf.Clamp(Rows + 1, 1, ConfigManager.GridPlacementMaxRows.Value);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridRowsDecreaseKey.Value))
             {
                 Rows = Mathf.Clamp(Rows - 1, 1, ConfigManager.GridPlacementMaxRows.Value);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridColumnsIncreaseKey.Value))
             {
                 Columns = Mathf.Clamp(Columns + 1, 1, ConfigManager.GridPlacementMaxColumns.Value);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridColumnsDecreaseKey.Value))
             {
                 Columns = Mathf.Clamp(Columns - 1, 1, ConfigManager.GridPlacementMaxColumns.Value);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridSpacingIncreaseKey.Value))
             {
                 Spacing = Mathf.Clamp(Spacing + 0.25f, 0.5f, 5f);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridSpacingDecreaseKey.Value))
             {
                 Spacing = Mathf.Clamp(Spacing - 0.25f, 0.5f, 5f);
-                Message($"Grid: {Rows}x{Columns} @ {Spacing:0.0}m");
+                Message(LigText.L("lig_grid_size", Rows, Columns, Spacing.ToString("0.0")));
             }
             if (Input.GetKeyDown(ConfigManager.GridSeedSourceKey.Value))
             {
@@ -286,7 +286,7 @@ namespace LetItGrow.Farming
 
         private static void OpenSeedSourcePicker(Player player)
         {
-            List<(string, object)> rows = new List<(string, object)> { ("Player Inventory", null) };
+            List<(string, object)> rows = new List<(string, object)> { (LigText.L("lig_grid_player_inventory"), null) };
 
             Collider[] hits = Physics.OverlapSphere(player.transform.position, PickRange);
             HashSet<Container> seen = new HashSet<Container>();
@@ -296,15 +296,15 @@ namespace LetItGrow.Farming
                 if (container != null && seen.Add(container))
                 {
                     float dist = Vector3.Distance(player.transform.position, container.transform.position);
-                    rows.Add(($"{container.m_name} ({dist:0.0}m)", container));
+                    rows.Add(($"{Localization.instance.Localize(container.m_name)} ({dist:0.0}m)", container));   // the IMGUI list shows text as is: no raw "$piece_chest" token
                 }
             }
 
             Rect anchor = new Rect(Screen.width / 2f, Screen.height / 2f, 1f, 1f);
-            InventoryPickerGUI.Open("Seed source", rows, anchor, picked =>
+            InventoryPickerGUI.Open(LigText.L("lig_grid_source_title"), rows, anchor, picked =>
             {
                 SeedSourceContainer = picked as Container;
-                Message(SeedSourceContainer == null ? "Seed source: player inventory" : $"Seed source: {SeedSourceContainer.m_name}");
+                Message(SeedSourceContainer == null ? LigText.L("lig_grid_source_player") : LigText.L("lig_grid_source", SeedSourceContainer.m_name));
             });
         }
 
@@ -316,7 +316,7 @@ namespace LetItGrow.Farming
             Piece piece = player.m_buildPieces?.GetSelectedPrefab()?.GetComponent<Piece>();
             if (piece == null || piece.m_resources == null || piece.m_resources.Length == 0)
             {
-                Message("Grid placement: no plantable piece selected");
+                Message(LigText.L("lig_grid_no_piece"));
                 return false;
             }
 
@@ -349,7 +349,7 @@ namespace LetItGrow.Farming
                 if (sourceView == null || !sourceView.IsValid()
                     || sourceView.GetZDO().GetInt(ZDOVars.s_inUse) == 1)
                 {
-                    Message("Grid placement: seed chest is in use - try again");
+                    Message(LigText.L("lig_grid_chest_busy"));
                     return false;
                 }
                 if (SeedSourceContainer.m_lastRevision != sourceView.GetZDO().DataRevision)
@@ -418,12 +418,17 @@ namespace LetItGrow.Farming
                 }
             }
 
-            string summary = $"Planted {planted}/{Rows * Columns}";
-            if (blocked > 0) summary += $" - {blocked} blocked";
-            if (outOfSeeds > 0) summary += $" - {outOfSeeds} out of seeds";
-            if (skippedByCap > 0) summary += $" - {skippedByCap} skipped (grid cap)";
-            Message(summary);
-            Plugin.Log.LogInfo($"LetItGrow: grid confirm - {summary.ToLowerInvariant()}.");
+            // Shown in the player's language, logged in English (9L).
+            string Summary(bool english)
+            {
+                string s = LigText.Pick(english, "lig_grid_planted", planted, Rows * Columns);
+                if (blocked > 0) s += LigText.Pick(english, "lig_grid_blocked", blocked);
+                if (outOfSeeds > 0) s += LigText.Pick(english, "lig_grid_no_seeds", outOfSeeds);
+                if (skippedByCap > 0) s += LigText.Pick(english, "lig_grid_capped", skippedByCap);
+                return s;
+            }
+            Message(Summary(false));
+            Plugin.Log.LogInfo($"LetItGrow: grid confirm - {Summary(true).ToLowerInvariant()}.");
             return planted > 0;
         }
 

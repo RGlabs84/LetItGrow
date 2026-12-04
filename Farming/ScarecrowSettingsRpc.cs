@@ -98,13 +98,13 @@ namespace LetItGrow.Farming
                 ZDO zdo = ZDOMan.instance?.GetZDO(id);
                 if (zdo == null)
                 {
-                    Reply(sender, false, "That Scarecrow no longer exists.");
+                    Reply(sender, false, LigText.En("lig_wire_gone"));
                     return;
                 }
 
                 if (!IsAuthorizedAdmin(sender) && !IsSenderTheCreator(sender, zdo))
                 {
-                    Reply(sender, false, "That Scarecrow is not yours to configure.");
+                    Reply(sender, false, LigText.En("lig_wire_not_yours"));
                     return;
                 }
 
@@ -115,7 +115,7 @@ namespace LetItGrow.Farming
                     GameObject prefab = CropRegistry.FindPiecePrefab(crop);
                     if (prefab == null || (prefab.GetComponent<Plant>() == null && !NaturePickables.IsNaturePiece(prefab)))
                     {
-                        Reply(sender, false, "That crop is not plantable on this server.");
+                        Reply(sender, false, LigText.En("lig_wire_crop_bad"));
                         return;
                     }
                 }
@@ -145,12 +145,12 @@ namespace LetItGrow.Farming
                 zdo.Set("lig_seedRatio", seedRatio);
 
                 FarmArea saved = new FarmArea(shape, zdo.GetPosition(), halfX, halfZ, yaw);
-                Reply(sender, true, $"Scarecrow settings saved - farming a {saved.Describe()}.");
+                Reply(sender, true, LigText.En("lig_wire_saved", saved.Describe()));
             }
             catch (Exception ex)
             {
                 Plugin.Log.LogError($"LetItGrow: {nameof(RPC_Configure)} failed (non-fatal). {ex}");
-                Reply(sender, false, "Server error saving Scarecrow settings.");
+                Reply(sender, false, LigText.En("lig_wire_error"));
             }
         }
 
@@ -221,7 +221,7 @@ namespace LetItGrow.Farming
                     // Free this Silo from every Scarecrow that linked it.
                     if (silo == null)
                     {
-                        Reply(sender, false, "That Silo no longer exists.");
+                        Reply(sender, false, LigText.En("lig_wire_silo_gone"));
                         return;
                     }
                     var linked = new List<ZDOID>();
@@ -238,14 +238,14 @@ namespace LetItGrow.Farming
                     }
                     SiloLinks.Invalidate();
                     Reply(sender, freed > 0 || refused == 0,
-                        refused > 0 ? $"Unlinked {freed} Scarecrow(s); {refused} belong to someone else and were left linked."
-                        : freed == 0 ? "That Silo was not linked to any Scarecrow." : $"Silo unlinked from {freed} Scarecrow(s) - it is shared again.");
+                        refused > 0 ? LigText.En("lig_wire_unlinked_some", freed, refused)
+                        : freed == 0 ? LigText.En("lig_wire_silo_not_linked") : LigText.En("lig_wire_silo_unlinked_from", freed));
                     return;
                 }
 
                 if (scarecrow == null)
                 {
-                    Reply(sender, false, "That Scarecrow no longer exists.");
+                    Reply(sender, false, LigText.En("lig_wire_gone"));
                     return;
                 }
                 bool scarecrowRights = admin || IsSenderTheCreator(sender, scarecrow);
@@ -254,13 +254,13 @@ namespace LetItGrow.Farming
                 {
                     if (!scarecrowRights)
                     {
-                        Reply(sender, false, "That Scarecrow is not yours to configure.");
+                        Reply(sender, false, LigText.En("lig_wire_not_yours"));
                         return;
                     }
                     scarecrow.SetOwner(ZDOMan.GetSessionID());
                     scarecrow.Set(SiloLinks.LinksKey, "");
                     SiloLinks.Invalidate();
-                    Reply(sender, true, "All Silo links cleared - the Scarecrow uses unreserved Silos in range again.");
+                    Reply(sender, true, LigText.En("lig_wire_cleared"));
                     return;
                 }
 
@@ -269,46 +269,46 @@ namespace LetItGrow.Farming
                     bool siloRights = silo != null && IsSenderTheCreator(sender, silo);
                     if (!scarecrowRights && !siloRights)
                     {
-                        Reply(sender, false, "Neither that Scarecrow nor that Silo is yours to unlink.");
+                        Reply(sender, false, LigText.En("lig_wire_neither"));
                         return;
                     }
                     bool removed = RemoveLink(scarecrow, siloPos);
                     SiloLinks.Invalidate();
-                    Reply(sender, true, !removed ? "Those two were not linked."
+                    Reply(sender, true, !removed ? LigText.En("lig_wire_not_linked")
                         : SiloLinks.For(scarecrow).Count == 0
-                            ? "Silo unlinked. That was its last link, so the Scarecrow is back to using every unreserved Silo in range."
-                            : "Silo unlinked.");
+                            ? LigText.En("lig_wire_unlinked_last")
+                            : LigText.En("lig_wire_unlinked"));
                     return;
                 }
 
                 // Linking.
                 if (silo == null)
                 {
-                    Reply(sender, false, "That Silo no longer exists.");
+                    Reply(sender, false, LigText.En("lig_wire_silo_gone"));
                     return;
                 }
                 if (!admin && !(IsSenderTheCreator(sender, scarecrow) && IsSenderTheCreator(sender, silo)))
                 {
-                    Reply(sender, false, "Linking needs both the Scarecrow and the Silo to be yours (or an admin).");
+                    Reply(sender, false, LigText.En("lig_wire_link_needs"));
                     return;
                 }
                 float range = SiloLinks.RangeFor(scarecrow);
                 float distance = Vector3.Distance(scarecrow.GetPosition(), siloPos);
                 if (distance > range)
                 {
-                    Reply(sender, false, $"That Silo is {distance:0}m away - beyond this Scarecrow's {range:0}m Silo Range. Raise the range first.");
+                    Reply(sender, false, LigText.En("lig_wire_too_far", distance.ToString("0"), range.ToString("0")));
                     return;
                 }
                 long siloCreator = SiloLinks.CreatorOf(silo);
                 List<SiloLink> links = new List<SiloLink>(SiloLinks.For(scarecrow));
                 if (SiloLinks.IndexOf(links, siloPos, siloCreator) >= 0)
                 {
-                    Reply(sender, true, "Already linked.");
+                    Reply(sender, true, LigText.En("lig_wire_already"));
                     return;
                 }
                 if (links.Count >= SiloLinks.MaxLinksPerScarecrow)
                 {
-                    Reply(sender, false, $"A Scarecrow can link at most {SiloLinks.MaxLinksPerScarecrow} Silos.");
+                    Reply(sender, false, LigText.En("lig_wire_max", SiloLinks.MaxLinksPerScarecrow));
                     return;
                 }
                 links.RemoveAll(l => SiloLinks.Matches(l.Pos, siloPos));   // a stale link to a previous Silo on this spot
@@ -318,13 +318,13 @@ namespace LetItGrow.Farming
                 ScarecrowRegistry.Track(scarecrow.m_uid, scarecrow.GetPosition());
                 SiloLinks.Invalidate();
                 Reply(sender, true, links.Count == 1
-                    ? "Silo linked. This Scarecrow now uses only its linked Silos, and the Silo is reserved for it."
-                    : $"Silo linked ({links.Count} linked).");
+                    ? LigText.En("lig_wire_linked_first")
+                    : LigText.En("lig_wire_linked_n", links.Count));
             }
             catch (Exception ex)
             {
                 Plugin.Log.LogError($"LetItGrow: {nameof(RPC_Link)} failed (non-fatal). {ex}");
-                Reply(sender, false, "Server error changing a Silo link.");
+                Reply(sender, false, LigText.En("lig_wire_link_error"));
             }
         }
 
@@ -403,7 +403,9 @@ namespace LetItGrow.Farming
             {
                 return;
             }
-            MessageHud.instance?.ShowMessage(MessageHud.MessageType.Center, message ?? "");
+            // 9L trap 2: the server's answer is English on the wire (a 0.5.0 player reads it as it is); a sentence this
+            // version knows is shown in the player's language, anything else as sent.
+            MessageHud.instance?.ShowMessage(MessageHud.MessageType.Center, LigText.FromWire(message ?? ""));
         }
 
         private static bool IsFromServer(long sender)

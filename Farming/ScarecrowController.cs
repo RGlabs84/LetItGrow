@@ -1119,7 +1119,7 @@ namespace LetItGrow.Farming
 
             if (silos.Count == 0)
             {
-                ReportReplantBlocked(DescribeNoSilo());
+                ReportReplantBlocked(DescribeNoSilo(english: true));
                 return 0;
             }
 
@@ -1520,16 +1520,17 @@ namespace LetItGrow.Farming
         public float GetSiloRange() => SiloLinks.RangeFor(GetZdo());
 
         /// <summary>Why GetSilosInRange came back empty, in words a player can act on.</summary>
-        public string DescribeNoSilo()
+        /// <param name="english">English for the log (9L: logs stay English); the player's language otherwise.</param>
+        public string DescribeNoSilo(bool english = false)
         {
-            float range = GetSiloRange();
+            string range = GetSiloRange().ToString("0");
             if (GetSiloLinks().Count > 0)
             {
-                return $"none of its linked Silos is within its {range:0}m Silo Range";
+                return LigText.Pick(english, "lig_nosilo_linked", range);
             }
             return GetSiloCandidates().Count > 0
-                ? $"every Farm Silo within {range:0}m is linked to another Scarecrow"
-                : $"no Farm Silo within {range:0}m";
+                ? LigText.Pick(english, "lig_nosilo_reserved", range)
+                : LigText.Pick(english, "lig_nosilo_none", range);
         }
 
         // Draws vanilla's workbench beam to every Silo this Scarecrow uses. Called each frame by
@@ -1724,17 +1725,18 @@ namespace LetItGrow.Farming
         {
             List<FarmSilo> inUse = GetSilosInRange();
             int siloCount = inUse.Count;
-            string kind = GetSiloLinks().Count > 0 ? "linked silo" : "silo";
+            string kind = GetSiloLinks().Count > 0 ? "lig_hover_linked" : "lig_hover_silo";
             string status = siloCount == 0
                 ? $" ({DescribeNoSilo()})"
                 : IsSiloFull()
-                    ? $" ({siloCount} {kind}{(siloCount == 1 ? "" : "s")} - <color=orange>FULL, harvest paused</color>)"
-                    : $" ({siloCount} {kind}{(siloCount == 1 ? "" : "s")} in use)";
+                    ? $" ({LigText.Count(kind + "_full", siloCount)})"
+                    : $" ({LigText.Count(kind + "_use", siloCount)})";
             PulseLinkBeams(inUse);
-            return $"Scarecrow{status}\nFarming a {GetArea().Describe()}\n[<color=yellow><b>E</b></color>] Configure";
+            return $"{LigText.L("lig_piece_scarecrow")}{status}\n{LigText.L("lig_hover_farming", GetArea().DescribeLocal())}" +
+                   $"\n[<color=yellow><b>E</b></color>] {LigText.L("lig_hover_configure")}";
         }
 
-        public string GetHoverName() => "Scarecrow";
+        public string GetHoverName() => LigText.L("lig_piece_scarecrow");
 
         // Valheim 1.0 added this to Hoverable: extra reach added to Player.m_maxInteractDistance for
         // this object's hover/interact raycast. 0 is what every stock piece returns and is the

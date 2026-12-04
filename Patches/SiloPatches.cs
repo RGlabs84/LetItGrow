@@ -45,9 +45,9 @@ namespace LetItGrow.Patches
                 Vector3 pos = silo.transform.position;
                 SiloLinks.LinkedScarecrows(pos, silo.Creator, Linked);
                 string status = Linked.Count == 0
-                    ? "Shared with nearby Scarecrows"
-                    : $"Reserved for {Linked.Count} linked Scarecrow{(Linked.Count == 1 ? "" : "s")}";
-                __result += $"\n{status}\n[<color=yellow><b>{Localization.instance.Localize("$KEY_AltPlace")} + {Localization.instance.Localize("$KEY_Use")}</b></color>] Scarecrow links";
+                    ? LigText.L("lig_silo_shared")
+                    : LigText.Count("lig_silo_reserved", Linked.Count);
+                __result += $"\n{status}\n[<color=yellow><b>{Localization.instance.Localize("$KEY_AltPlace")} + {Localization.instance.Localize("$KEY_Use")}</b></color>] {LigText.L("lig_silo_links")}";
 
                 // Beams to every loaded Scarecrow this Silo actually serves (linked or automatic). Asked
                 // every 8th frame, not every frame: each answer is a Silo search per nearby Scarecrow,

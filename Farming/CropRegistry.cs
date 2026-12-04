@@ -36,14 +36,19 @@ namespace LetItGrow.Farming
         // drops at least as much as it took.
         public bool SelfSustaining => IsHarvestable && HarvestItemName == SeedItemName && HarvestAmount >= SeedCost;
 
-        public string RatioText =>
+        // In the player's language (the panel and the picker); RatioTextEn for the log (9L, 0.5.1).
+        public string RatioText => Ratio(false);
+
+        public string RatioTextEn => Ratio(true);
+
+        private string Ratio(bool english) =>
             !IsHarvestable
-                ? "grows into a tree - the Scarecrow cannot harvest it"
+                ? LigText.Pick(english, "lig_ratio_tree")
                 : RegrowsInPlace
-                    ? $"{SeedCost} seed, then regrows in place"
+                    ? LigText.Pick(english, "lig_ratio_regrows", SeedCost)
                 : SelfSustaining
-                    ? $"{SeedCost} seed -> {HarvestAmount} back, self-sustaining"
-                    : $"{SeedCost} seed -> {HarvestAmount} {HarvestDisplayName}, needs restocking";
+                    ? LigText.Pick(english, "lig_ratio_self", SeedCost, HarvestAmount)
+                    : LigText.Pick(english, "lig_ratio_restock", SeedCost, HarvestAmount, HarvestDisplayName);
 
         // Sort key: the crops that run unattended first, then merely harvestable, then trees.
         public int Rank => SelfSustaining ? 0 : IsHarvestable ? 1 : 2;
@@ -213,7 +218,7 @@ namespace LetItGrow.Farming
                     $"({fromPlants} from Plant prefabs, {fromWild} planted wild pickables, {fromTable} added from the Cultivator table). " +
                     string.Join(" | ", _crops.Values
                         .OrderBy(c => c.Rank).ThenBy(c => c.SeedDisplayName)
-                        .Select(c => $"{c.PiecePrefab.name}: {c.SeedDisplayName} ({c.RatioText})")));
+                        .Select(c => $"{c.PiecePrefab.name}: {c.SeedDisplayName} ({c.RatioTextEn})")));
             }
         }
 

@@ -101,7 +101,7 @@ namespace LetItGrow.UI
         private static void DrawWindow(int id)
         {
             Rect win = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
-            GiltFrameTheme.DrawWindow(win, _scarecrow != null ? "LINKED SILOS" : "FARM SILO");
+            GiltFrameTheme.DrawWindow(win, LigText.L(_scarecrow != null ? "lig_sl_title_links" : "lig_sl_title_silo"));
 
             // Rows are rebuilt on Layout only and reused for the events after it, so the number of
             // controls cannot change between IMGUI's layout and input passes within one frame.
@@ -120,8 +120,8 @@ namespace LetItGrow.UI
             if (Rows.Count == 0)
             {
                 GUILayout.Label(_scarecrow != null
-                    ? $"No Farm Silo within this Scarecrow's {_scarecrow.GetSiloRange():0}m Silo Range. Raise the range or build a Silo closer."
-                    : $"No Scarecrow within {SiloLinks.MaxRange:0}m of this Silo is loaded.", GiltFrameTheme.Note);
+                    ? LigText.L("lig_sl_none_sc", _scarecrow.GetSiloRange().ToString("0"))
+                    : LigText.L("lig_sl_none_silo", SiloLinks.MaxRange.ToString("0")), GiltFrameTheme.Note);
             }
             else
             {
@@ -135,17 +135,17 @@ namespace LetItGrow.UI
 
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(new GUIContent("Unlink all", _scarecrow != null
-                    ? "Drops every link on this Scarecrow; it goes back to using every unreserved Silo in range."
-                    : "Frees this Silo from every Scarecrow that linked it; it goes back to being shared."), GiltFrameTheme.Button))
+            if (GUILayout.Button(new GUIContent(LigText.L("lig_sl_unlink_all"), LigText.L(_scarecrow != null
+                    ? "lig_sl_unlink_all_tip_sc"
+                    : "lig_sl_unlink_all_tip_silo")), GiltFrameTheme.Button))
             {
                 if (_scarecrow != null) ScarecrowSettingsRpc.RequestLink(_scarecrow, null, Vector3.zero, link: false, clearAll: true);
                 else ScarecrowSettingsRpc.RequestLink(null, _silo, _silo.transform.position, link: false, clearAll: true);
                 SiloLinks.Invalidate();
             }
-            if (GUILayout.Button(new GUIContent("Close", "Closes this panel. Esc or Tab closes it too."), GiltFrameTheme.Button))
+            if (GUILayout.Button(new GUIContent(LigText.L("lig_ui_close"), LigText.L("lig_sl_close_tip")), GiltFrameTheme.Button))
             {
-                Close();
+                GuiQueue.Defer(Close);    // menus schema v2 rule 11
             }
             GUILayout.EndHorizontal();
 
@@ -164,17 +164,15 @@ namespace LetItGrow.UI
             if (_scarecrow != null)
             {
                 bool linkedMode = _scarecrow.GetSiloLinks().Count > 0;
-                GUILayout.Label(linkedMode
-                        ? "Linked: this Scarecrow uses ONLY the Silos marked Linked."
-                        : "Automatic: this Scarecrow uses every Silo in range that no Scarecrow has linked. Link one to choose exactly which.",
+                GUILayout.Label(LigText.L(linkedMode ? "lig_sl_head_linked" : "lig_sl_head_auto"),
                     GiltFrameTheme.Note);
                 return;
             }
 
             SiloLinks.LinkedScarecrows(_silo.transform.position, _silo.Creator, LinkedScratch);
             GUILayout.Label(LinkedScratch.Count == 0
-                    ? "Shared: any nearby Scarecrow without links uses this Silo. Link it to reserve it."
-                    : $"Reserved: only the {LinkedScratch.Count} linked Scarecrow{(LinkedScratch.Count == 1 ? "" : "s")} use this Silo.",
+                    ? LigText.L("lig_sl_head_shared")
+                    : LigText.Count("lig_sl_head_reserved", LinkedScratch.Count),
                 GiltFrameTheme.Note);
         }
 
@@ -183,7 +181,7 @@ namespace LetItGrow.UI
             GUILayout.BeginHorizontal(GUILayout.Height(RowHeight - 4f));
             GUILayout.Label(new GUIContent(row.Label, row.Tooltip), GiltFrameTheme.Value, GUILayout.ExpandWidth(true));
             GUI.enabled = row.Linked || row.CanLink;
-            if (GUILayout.Button(new GUIContent(row.Linked ? "Unlink" : "Link", row.Tooltip),
+            if (GUILayout.Button(new GUIContent(LigText.L(row.Linked ? "lig_sl_unlink" : "lig_sl_link"), row.Tooltip),
                     row.Linked ? GiltFrameTheme.Primary : GiltFrameTheme.Button, GUILayout.Width(90f)))
             {
                 ScarecrowSettingsRpc.RequestLink(row.Scarecrow, row.Silo, row.SiloPos, link: !row.Linked);
@@ -209,11 +207,11 @@ namespace LetItGrow.UI
                     bool reservedElsewhere = index < 0 && SiloLinks.IsReserved(silo);
                     Rows.Add(new Row
                     {
-                        Label = $"Silo {SiloLinks.Where(from, pos)}  ·  {Stock(silo)}" +
-                                (index >= 0 ? "  ·  <color=#8fe08f>linked</color>" : reservedElsewhere ? "  ·  reserved by another" : ""),
-                        Tooltip = index >= 0 ? "Linked to this Scarecrow. Unlink to stop using it."
-                            : reservedElsewhere ? "Another Scarecrow has linked this Silo. Linking it here too shares it between them."
-                            : "Not linked. Link it to reserve it for this Scarecrow.",
+                        Label = LigText.L("lig_sl_silo_row", SiloLinks.Where(from, pos), Stock(silo)) +
+                                (index >= 0 ? $"  ·  <color=#8fe08f>{LigText.L("lig_sl_mark_linked")}</color>" : reservedElsewhere ? "  ·  " + LigText.L("lig_sl_mark_reserved") : ""),
+                        Tooltip = LigText.L(index >= 0 ? "lig_sl_tip_linked"
+                            : reservedElsewhere ? "lig_sl_tip_reserved"
+                            : "lig_sl_tip_free"),
                         Linked = index >= 0,
                         CanLink = true,
                         Scarecrow = _scarecrow,
@@ -227,8 +225,8 @@ namespace LetItGrow.UI
                     if (matched.Contains(i)) continue;
                     Rows.Add(new Row
                     {
-                        Label = $"Silo {SiloLinks.Where(from, links[i].Pos)}  ·  <color=orange>missing or out of range</color>",
-                        Tooltip = "This link points at a Silo that is gone, was rebuilt by someone else, or is beyond the Silo Range. Unlink it, or raise the range.",
+                        Label = LigText.L("lig_sl_silo_row", SiloLinks.Where(from, links[i].Pos), $"<color=orange>{LigText.L("lig_sl_mark_missing")}</color>"),
+                        Tooltip = LigText.L("lig_sl_tip_missing"),
                         Linked = true,
                         Scarecrow = _scarecrow,
                         SiloPos = links[i].Pos,
@@ -252,14 +250,14 @@ namespace LetItGrow.UI
                 bool linked = SiloLinks.IndexOf(s.GetSiloLinks(), _silo) >= 0;
                 float range = s.GetSiloRange();
                 bool inRange = Vector3.Distance(s.transform.position, siloPos) <= range;
-                string crop = CropRegistry.FindByPiecePrefabName(s.GetCropPrefabName())?.SeedDisplayName ?? "no crop";
+                string crop = CropRegistry.FindByPiecePrefabName(s.GetCropPrefabName())?.SeedDisplayName ?? LigText.L("lig_sl_no_crop");
                 Rows.Add(new Row
                 {
-                    Label = $"Scarecrow {SiloLinks.Where(siloPos, s.transform.position)}  ·  {crop}" +
-                            (linked ? "  ·  <color=#8fe08f>linked</color>" : !inRange ? $"  ·  beyond its {range:0}m range" : ""),
-                    Tooltip = linked ? "This Scarecrow is linked to this Silo. Unlink to free the Silo from it (if it was that Scarecrow's last link, it goes back to using every unreserved Silo in range)."
-                        : inRange ? "Link to reserve this Silo for that Scarecrow."
-                        : $"This Silo is outside that Scarecrow's {range:0}m Silo Range. Raise its range in its own panel first.",
+                    Label = LigText.L("lig_sl_scarecrow_row", SiloLinks.Where(siloPos, s.transform.position), crop) +
+                            (linked ? $"  ·  <color=#8fe08f>{LigText.L("lig_sl_mark_linked")}</color>" : !inRange ? "  ·  " + LigText.L("lig_sl_mark_beyond", range.ToString("0")) : ""),
+                    Tooltip = linked ? LigText.L("lig_sl_tip_sc_linked")
+                        : inRange ? LigText.L("lig_sl_tip_sc_link")
+                        : LigText.L("lig_sl_tip_sc_beyond", range.ToString("0")),
                     Linked = linked,
                     CanLink = inRange,
                     Scarecrow = s,
@@ -275,7 +273,7 @@ namespace LetItGrow.UI
             if (inventory == null) return "?";
             int items = 0;
             foreach (ItemDrop.ItemData item in inventory.GetAllItems()) items += item.m_stack;
-            return items == 0 ? "empty" : $"{items} item{(items == 1 ? "" : "s")}";
+            return items == 0 ? LigText.L("lig_sl_empty") : LigText.Count("lig_sl_items", items);
         }
 
         // Beams to every LINKED partner while the panel is open (in Scarecrow mode, to every Silo it

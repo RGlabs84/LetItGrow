@@ -159,7 +159,7 @@ namespace LetItGrow.Farming
         private static void DrawWindow(int id)
         {
             Rect win = new Rect(0f, 0f, _windowRect.width, _windowRect.height);
-            GiltFrameTheme.DrawWindow(win, "SCARECROW");
+            GiltFrameTheme.DrawWindow(win, LigText.L("lig_sc_title"));
 
             Rect body = GiltFrameTheme.Body(win);
             GUILayout.BeginArea(body);
@@ -168,7 +168,7 @@ namespace LetItGrow.Farming
             // 0.4.1: everything above the Close button sits in a scroll view of fixed height. At the
             // design height it all fits and no bar shows; on a screen shorter than the panel
             // (FitToScreen shrinks it) the body scrolls instead of running off the bottom.
-            float closeRow = GiltFrameTheme.Button.CalcHeight(new GUIContent("Close"), body.width) + 8f;
+            float closeRow = GiltFrameTheme.Button.CalcHeight(new GUIContent(LigText.L("lig_ui_close")), body.width) + 8f;
             _bodyScroll = GUILayout.BeginScrollView(_bodyScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
                 GUIStyle.none, GUILayout.Height(Mathf.Max(40f, body.height - closeRow)));
 
@@ -180,14 +180,14 @@ namespace LetItGrow.Farming
             }
             bool linkedMode = _target.GetSiloLinks().Count > 0;
             float siloRange = _target.GetSiloRange();
-            Label(silos.Count == 0 ? $"Farm Silos: none ({_target.DescribeNoSilo()})"
-                    : linkedMode ? $"Farm Silos: {silos.Count} linked"
-                    : $"Farm Silos: {silos.Count} in range",
+            Label(silos.Count == 0 ? LigText.L("lig_sc_silos_none", _target.DescribeNoSilo())
+                    : linkedMode ? LigText.L("lig_sc_silos_linked", silos.Count)
+                    : LigText.L("lig_sc_silos_in_range", silos.Count),
                 linkedMode
-                    ? "This Scarecrow uses ONLY its linked Silos (the beams show which). Seeds are drawn from and harvests stored in the nearest one with room. Use 'Link Silos' to change them."
-                    : $"Automatic: every Farm Silo within {siloRange:0}m is used, except Silos another Scarecrow has linked (those are reserved for it). Seeds are drawn from and harvests stored in the nearest one with room. Link specific Silos to choose exactly which ones.");
+                    ? LigText.L("lig_sc_silos_linked_tip")
+                    : LigText.L("lig_sc_silos_auto_tip", siloRange.ToString("0")));
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent($"Silo Range: {siloRange:0}m", SiloRangeTooltip), GiltFrameTheme.Value, GUILayout.Width(140f));
+            GUILayout.Label(new GUIContent(LigText.L("lig_sc_silo_range", siloRange.ToString("0")), SiloRangeTooltip), GiltFrameTheme.Value, GUILayout.MinWidth(140f));   // 9L: German/Russian run longer
             if (GUILayout.Button(new GUIContent("-", SiloRangeTooltip), GiltFrameTheme.Button, GUILayout.Width(30f)))
             {
                 Send(siloRange: Mathf.Clamp(Mathf.Round(siloRange) - 1f, SiloLinks.MinRange, SiloLinks.MaxRange));
@@ -196,49 +196,48 @@ namespace LetItGrow.Farming
             {
                 Send(siloRange: Mathf.Clamp(Mathf.Round(siloRange) + 1f, SiloLinks.MinRange, SiloLinks.MaxRange));
             }
-            if (GUILayout.Button(new GUIContent("Link Silos", "Choose exactly which Silos this Scarecrow uses. A linked Silo is reserved: only the Scarecrows linked to it use it."), GiltFrameTheme.Button))
+            if (GUILayout.Button(new GUIContent(LigText.L("lig_sc_link_silos"), LigText.L("lig_sc_link_silos_tip")), GiltFrameTheme.Button))
             {
-                SiloLinkUI.OpenForScarecrow(_target, _windowRect);
+                ScarecrowController target = _target;
+                Rect at = _windowRect;
+                GuiQueue.Defer(() => SiloLinkUI.OpenForScarecrow(target, at));
             }
             GUILayout.EndHorizontal();
             if (_target.IsSiloFull())
             {
-                Label("<color=orange>Silos full - harvest paused.</color> Mature crops stay in the ground until there is room.",
-                    "The farm never drops produce on the floor: when no Silo in range can take a crop's yield, that crop is left standing and picked the moment a Silo has space. Empty a Silo or place another one nearby to resume.");
+                Label(LigText.L("lig_sc_full"), LigText.L("lig_sc_full_tip"));
             }
 
             GUILayout.Space(6f);
 
             string crop = _target.GetCropPrefabName();
             CropInfo info = string.IsNullOrEmpty(crop) ? null : CropRegistry.FindByPiecePrefabName(crop);
-            string stock = info != null && silos.Count > 0
-                ? $"  ({ScarecrowController.CountInSilos(silos, info.SeedItemName)} in Silos)"
-                : "";
             Label(
-                info != null ? $"Crop: {info.SeedDisplayName}{stock}"
-                    : string.IsNullOrEmpty(crop) ? "Crop: none" : $"Crop: {LocalizedCropName(crop)}",
-                "What this Scarecrow replants. Stock the matching seed in the linked Silo - the picker names the exact item to stock.");
+                info != null && silos.Count > 0 ? LigText.L("lig_sc_crop_stock", info.SeedDisplayName, ScarecrowController.CountInSilos(silos, info.SeedItemName))
+                    : info != null ? LigText.L("lig_sc_crop", info.SeedDisplayName)
+                    : string.IsNullOrEmpty(crop) ? LigText.L("lig_sc_crop_none") : LigText.L("lig_sc_crop", LocalizedCropName(crop)),
+                LigText.L("lig_sc_crop_tip"));
 
             if (info != null)
             {
                 Label($"   {info.RatioText}",
                     info.RegrowsInPlace
-                        ? "Once grown it stays in the ground and regrows after each harvest. Seeds are only spent on empty spots."
+                        ? LigText.L("lig_sc_regrows_tip")
                         : info.SelfSustaining
-                        ? "This crop harvests back into the same item it costs to plant, so the Silo refills itself - stock it once and leave it."
-                        : "This crop does NOT harvest back into its own seed, so the Silo will run down and need restocking by hand.");
+                        ? LigText.L("lig_sc_self_tip")
+                        : LigText.L("lig_sc_restock_tip"));
             }
 
-            if (Button("Assign Crop", "Pick which crop to replant. Lists every plantable crop with its seed-to-harvest ratio; self-sustaining ones are listed first."))
+            if (Button(LigText.L("lig_sc_assign"), LigText.L("lig_sc_assign_tip")))
             {
-                OpenCropPicker();
+                GuiQueue.Defer(OpenCropPicker);
             }
 
             GUILayout.Space(6f);
 
             bool enabled = _target.IsEnabled();
             bool newEnabled = GUILayout.Toggle(enabled,
-                new GUIContent("Enabled", "Turns this one Scarecrow's automation on or off, without affecting any other. Applied by the server - only the Scarecrow's builder or an admin may change settings."));
+                new GUIContent(LigText.L("lig_sc_enabled"), LigText.L("lig_sc_enabled_tip")));
             if (newEnabled != enabled)
             {
                 Send(enabled: newEnabled);
@@ -247,11 +246,11 @@ namespace LetItGrow.Farming
             GUILayout.Space(6f);
 
             DrawAreaControls();
-            DrawStepper("Seeds/Plant", _target.GetSeedsPerPlant(), 1, 20, 1,
-                "How many seeds to take from the Silos per plant. Leave at 1 unless you want planting to cost extra.",
+            DrawStepper(LigText.L("lig_sc_seeds_per_plant"), _target.GetSeedsPerPlant(), 1, 20, 1,
+                LigText.L("lig_sc_seeds_per_plant_tip"),
                 v => Send(seedsPerPlant: (int)v));
-            DrawStepper("Min Reserve", _target.GetMinReserve(), 0, 200, 1,
-                "Seeds the Scarecrow will never spend, so a stock you're saving isn't planted away. 0 means it may use everything.",
+            DrawStepper(LigText.L("lig_sc_min_reserve"), _target.GetMinReserve(), 0, 200, 1,
+                LigText.L("lig_sc_min_reserve_tip"),
                 v => Send(minReserve: (int)v));
 
             // Only meaningful for crops with a seed-producing counterpart (carrot/turnip/onion
@@ -262,23 +261,20 @@ namespace LetItGrow.Farming
             {
                 int breakEven = CropRegistry.BreakEvenRatio(info, partner);
                 int ratio = _target.GetSeedRatio();
-                Label($"   Seed loop: 1 {partner.SeedDisplayName} -> {partner.HarvestAmount} {info.SeedDisplayName}",
-                    $"Some of the harvest can be replanted to grow new seeds, closing the loop. At a ratio of {breakEven} or less the farm fully sustains itself.");
-                DrawStepper($"Seed Ratio{(ratio == 0 ? " (off)" : "")}", ratio, 0, 20, 1,
-                    $"Plants 1 seed-making '{partner.SeedDisplayName}' for every N '{info.SeedDisplayName}'. " +
-                    $"{breakEven} or less keeps the Silos' seeds from ever running out; 0 disables the loop. " +
-                    "When seeds DO run out and the loop is on, harvest stock is replanted for seeds automatically.",
+                Label("   " + LigText.L("lig_sc_seed_loop", partner.SeedDisplayName, partner.HarvestAmount, info.SeedDisplayName),
+                    LigText.L("lig_sc_seed_loop_tip", breakEven));
+                DrawStepper(LigText.L(ratio == 0 ? "lig_sc_seed_ratio_off" : "lig_sc_seed_ratio"), ratio, 0, 20, 1,
+                    LigText.L("lig_sc_seed_ratio_tip", partner.SeedDisplayName, info.SeedDisplayName, breakEven),
                     v => Send(seedRatio: (int)v));
             }
 
             GUILayout.EndScrollView();
             GUILayout.FlexibleSpace();
 
-            // Close() inside a GUILayout scope is safe here: it only clears flags, and the scopes below
-            // still close in this same pass.
-            if (Button("Close", "Closes this panel. Esc or Tab closes it too. Drag the panel by any empty part to move it; it opens there next time."))
+            // Queued, run at the start of the next pass (menus schema v2 rule 11), never inside this callback.
+            if (Button(LigText.L("lig_ui_close"), LigText.L("lig_sc_close_tip")))
             {
-                Close();
+                GuiQueue.Defer(Close);
             }
 
             GUILayout.EndVertical();
@@ -341,8 +337,7 @@ namespace LetItGrow.Farming
         // the complete current block with just the changed field overridden, so the server's write
         // is idempotent and a lost packet can't leave settings half-applied. The ZDO updates when
         // the server's authoritative write syncs back, which is what the panel reads next frame.
-        private const string SiloRangeTooltip =
-            "How far away a Silo can be for this Scarecrow to use or link it, in meters. Capped by the server's Max Silo Range.";
+        private static string SiloRangeTooltip => LigText.L("lig_sc_silo_range_tip");
 
         private static void Send(string crop = null, bool? enabled = null, FarmShape? shape = null,
             float? halfX = null, float? halfZ = null, float? yaw = null, float? siloRange = null,
@@ -394,31 +389,31 @@ namespace LetItGrow.Farming
             float cap = ConfigManager.MaxScanRadius.Value;
 
             GUILayout.BeginHorizontal();
-            DrawShapeButton(area, FarmShape.Circle, "Circle");
-            DrawShapeButton(area, FarmShape.Square, "Square");
-            DrawShapeButton(area, FarmShape.Rectangle, "Rectangle");
+            DrawShapeButton(area, FarmShape.Circle, LigText.L("lig_sc_circle"));
+            DrawShapeButton(area, FarmShape.Square, LigText.L("lig_sc_square"));
+            DrawShapeButton(area, FarmShape.Rectangle, LigText.L("lig_sc_rectangle"));
             GUILayout.EndHorizontal();
 
             switch (area.Shape)
             {
                 case FarmShape.Circle:
-                    DrawStepper("Radius", area.HalfX, FarmArea.MinRadius, cap, 1f,
-                        "How far out from the Scarecrow to harvest and replant, in meters. Only cultivated ground inside this circle is used.",
+                    DrawStepper(LigText.L("lig_sc_radius"), area.HalfX, FarmArea.MinRadius, cap, 1f,
+                        LigText.L("lig_sc_radius_tip"),
                         v => Send(halfX: v));
                     break;
 
                 case FarmShape.Square:
-                    DrawStepper("Side", area.HalfX * 2f, FarmArea.MinHalfExtent * 2f, Top(cap / Mathf.Sqrt(2f) * 2f, area.HalfX * 2f), 1f,
-                        "Width of the square field in meters, centred on the Scarecrow. Only cultivated ground inside the square is used.",
+                    DrawStepper(LigText.L("lig_sc_side"), area.HalfX * 2f, FarmArea.MinHalfExtent * 2f, Top(cap / Mathf.Sqrt(2f) * 2f, area.HalfX * 2f), 1f,
+                        LigText.L("lig_sc_side_tip"),
                         v => Send(halfX: v / 2f));
                     break;
 
                 default:
-                    DrawStepper("Width", area.HalfX * 2f, FarmArea.MinHalfExtent * 2f, Top(FarmArea.MaxHalfFor(area.HalfZ, cap) * 2f, area.HalfX * 2f), 1f,
-                        "Width of the field in meters, side to side, centred on the Scarecrow. Width and length share one cap: the farther corner may be at most the server's Max Scan Radius from the Scarecrow.",
+                    DrawStepper(LigText.L("lig_sc_width"), area.HalfX * 2f, FarmArea.MinHalfExtent * 2f, Top(FarmArea.MaxHalfFor(area.HalfZ, cap) * 2f, area.HalfX * 2f), 1f,
+                        LigText.L("lig_sc_width_tip"),
                         v => Send(halfX: v / 2f));
-                    DrawStepper("Length", area.HalfZ * 2f, FarmArea.MinHalfExtent * 2f, Top(FarmArea.MaxHalfFor(area.HalfX, cap) * 2f, area.HalfZ * 2f), 1f,
-                        "Length of the field in meters, front to back, centred on the Scarecrow. Width and length share one cap: the farther corner may be at most the server's Max Scan Radius from the Scarecrow.",
+                    DrawStepper(LigText.L("lig_sc_length"), area.HalfZ * 2f, FarmArea.MinHalfExtent * 2f, Top(FarmArea.MaxHalfFor(area.HalfX, cap) * 2f, area.HalfZ * 2f), 1f,
+                        LigText.L("lig_sc_length_tip"),
                         v => Send(halfZ: v / 2f));
                     break;
             }
@@ -426,19 +421,18 @@ namespace LetItGrow.Farming
             if (area.Shape != FarmShape.Circle)
             {
                 float period = area.Shape == FarmShape.Square ? 90f : 180f;
-                DrawWrappingStepper("Rotation", area.Yaw, RotationStep, period,
-                    "Turns the field around the Scarecrow, in 5 degree steps, so it can line up with your fences. The planting rows turn with it.",
+                DrawWrappingStepper(LigText.L("lig_sc_rotation"), area.Yaw, RotationStep, period,
+                    LigText.L("lig_sc_rotation_tip"),
                     v => Send(yaw: v));
             }
 
-            Label($"   Reaches {area.OuterRadius:0.#}m at its farthest (server cap {cap:0}m)",
-                "Distance from the Scarecrow to the farthest point of the field - a circle's edge or a box's corner. The server's Max Scan Radius caps this, not the side length, so a square tops out at about 1.41x the cap across.");
+            Label("   " + LigText.L("lig_sc_reaches", area.OuterRadius.ToString("0.#"), cap.ToString("0")),
+                LigText.L("lig_sc_reaches_tip"));
         }
 
         private const float RotationStep = 5f;
 
-        private const string ShapeTooltip =
-            "The outline the Scarecrow farms inside, centred on itself. The green line on the ground shows it while this panel is open. Switching shape keeps the size as close as the server's cap allows.";
+        private static string ShapeTooltip => LigText.L("lig_sc_shape_tip");
 
         private static void DrawShapeButton(FarmArea area, FarmShape shape, string label)
         {
@@ -495,6 +489,7 @@ namespace LetItGrow.Farming
         // informative instead of dead-ended.
         private static void OpenCropPicker()
         {
+            if (!_open || _target == null) return;   // queued: the panel may have closed since the click
             // Rebuild the list on every open: a crop added by a mod that finished loading after the
             // first scan would otherwise be missing for the rest of the session.
             CropRegistry.Invalidate();
@@ -511,13 +506,13 @@ namespace LetItGrow.Farming
                 .OrderBy(r => r.crop.Rank)
                 .ThenBy(r => r.crop.SeedDisplayName)
                 .Select(r => (
-                    $"{r.crop.SeedDisplayName}  [{r.stock} in Silos]  ({r.crop.RatioText})",
+                    LigText.L("lig_sc_pick_row", r.crop.SeedDisplayName, r.stock, r.crop.RatioText),
                     (object)r.crop.PiecePrefab.name))
                 .ToList();
 
-            string title = rows.Count > 0 ? "Pick a crop  -  only seeds stocked in a Silo are shown"
-                : silos.Count == 0 ? $"No Silo to draw from - {_target.DescribeNoSilo()}"
-                : "Nothing plantable stocked - put seeds in a Silo in range first";
+            string title = rows.Count > 0 ? LigText.L("lig_sc_pick_title")
+                : silos.Count == 0 ? LigText.L("lig_sc_pick_no_silo", _target.DescribeNoSilo())
+                : LigText.L("lig_sc_pick_nothing");
 
             InventoryPickerGUI.Open(title, rows, _windowRect, picked =>
             {
@@ -528,11 +523,11 @@ namespace LetItGrow.Farming
                 if (chosen != null)
                 {
                     Message(chosen.RegrowsInPlace
-                        ? $"Crop set: {chosen.SeedDisplayName}. Each one stays and regrows - stock the Silo to fill the field."
+                        ? LigText.L("lig_sc_set_regrows", chosen.SeedDisplayName)
                         : chosen.SelfSustaining
-                        ? $"Crop set: {chosen.SeedDisplayName}. Self-sustaining - stock the Silo once to start it off."
-                        : $"Crop set: {chosen.SeedDisplayName}. Stock '{chosen.SeedDisplayName}' in the Silo; it harvests into "
-                          + $"{(chosen.IsHarvestable ? chosen.HarvestDisplayName : "nothing pickable")}, so it will need restocking.");
+                        ? LigText.L("lig_sc_set_self", chosen.SeedDisplayName)
+                        : LigText.L("lig_sc_set_restock", chosen.SeedDisplayName,
+                            chosen.IsHarvestable ? chosen.HarvestDisplayName : LigText.L("lig_sc_nothing_pickable")));
                 }
             });
         }
